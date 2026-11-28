@@ -23,7 +23,7 @@
 
 ## pre-push가 변경 관련 테스트만 돌리는 이유
 
-- CI는 PR마다 전체 테스트를 돌린다. pre-push도 전체를 돌리면 두 층이 같은 실패만 잡고 push마다 기다림만 늘어난다. [층별 검증](../testing/test-policy.md#층별-검증)처럼 두 층이 서로 다른 실패를 잡게 나눈다.
+- [층별 검증](../testing/test-policy.md#층별-검증)처럼 pre-push와 CI가 서로 다른 실패를 잡게 나눈다. 이렇게 정한 결정과 버린 대안은 [ADR 0008](../../adr/0008-git-hooks-changed-tests-in-pre-push.md)에 있다.
 - pre-push는 "이 브랜치의 변경이 기존 테스트를 깨는가"를 묻는다. 바뀐 파일과 import 그래프로 이어진 테스트만 돌린다. 방금 쓴 구현이 자기 테스트나 이웃 테스트를 깨는 가장 흔한 실패는 여기서 잡힌다.
 - CI는 "merge 결과 전체가 통과하는가"를 묻는다. 관련 테스트 판정이 놓친 의존, `main`의 다른 변경과의 상호작용, 훅을 거치지 않은 변경은 CI의 전체 테스트가 잡는다.
 - 그래서 pre-push 통과는 merge 허가가 아니다. merge는 CI가 판정한다.
@@ -37,7 +37,7 @@
 
 ### 한계
 
-- 비교 기준은 PR의 base가 아니라 `refs/remotes/origin/main`과의 merge-base다. Issue 브랜치로 향하는 작업 브랜치도 `main` 기준으로 고른다. 로컬의 `origin/main`이 오래됐으면 비교 범위가 넓어져 테스트를 더 돌린다.
+- 비교 기준은 PR의 base가 아니라 `refs/remotes/origin/main`과의 merge-base다. Issue 브랜치로 향하는 작업 브랜치도 `main` 기준으로 고른다. 로컬의 `origin/main`이 오래됐으면 비교 범위가 넓어져 테스트를 더 돌린다. 기준을 이렇게 정한 결정과 버린 대안은 [ADR 0009](../../adr/0009-git-hooks-origin-main-merge-base-for-changed-tests.md)에 있다.
 - 로컬에 `origin/main`이 없으면 vitest가 git 오류로 끝나 push가 거부된다. `git fetch origin main`으로 받은 뒤 push한다.
 - 관련 테스트가 0개면 실패 없이 끝나 push가 진행된다. 예를 들어 문서만 바꾼 push다.
 - 트리거 경로 안의 파일을 트리거 밖으로 옮기면(rename) 승격되지 않을 수 있다. git이 옮긴 뒤의 경로만 변경으로 보고하기 때문이다. 이 경우는 CI가 잡는다.
