@@ -1,4 +1,4 @@
-import { LazyMotion, MotionConfig } from "motion/react";
+import { domMin, LazyMotion, MotionConfig } from "motion/react";
 import { useState } from "react";
 import { placeLabel } from "../model/place";
 import { METRIC, type Units } from "../model/units";
@@ -14,9 +14,6 @@ import { UnitsMenu } from "./UnitsMenu";
 
 const NO_RESULT = "No search result found!";
 
-// 애니메이션 기능은 첫 화면을 그린 뒤에 받는다. 첫 화면이 받는 JS를 줄이기 위해서다.
-const loadMotionFeatures = () =>
-  import("./motion-features").then((module) => module.default);
 
 const announcementText = (announcement: Announcement) => {
   switch (announcement.kind) {
@@ -39,7 +36,7 @@ export const WeatherApp = () => {
   const { content, error } = state;
 
   return (
-    <LazyMotion features={loadMotionFeatures} strict>
+    <LazyMotion features={domMin} strict>
       <MotionConfig reducedMotion="user">
         <main className="theme-weather-app dark min-h-dvh bg-background font-sans text-base text-foreground">
           <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-4 lg:gap-12 lg:px-8 lg:py-12">
