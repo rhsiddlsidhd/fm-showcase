@@ -54,6 +54,9 @@ export default defineConfig(({ mode }) => ({
       "**/package-lock.json",
     ],
     globals: true,
+    // jsdom 통합 테스트는 하나에 1초 안팎이지만, 여러 파일을 병렬로 돌리면 기본값(5초)을 넘긴다.
+    // 멈춘 테스트는 여전히 이 시간 안에 실패한다.
+    testTimeout: 15_000,
     setupFiles: ["./src/shared/test/setup.ts"],
   },
 }));
