@@ -8,21 +8,33 @@
         "http://localhost:4180/room-homepage",
         "http://localhost:4180/weather-app"
       ],
-      "numberOfRuns": 3
+      "numberOfRuns": 3,
+      "settings": {
+        "chromeFlags": "--host-resolver-rules=\"MAP api.open-meteo.com:443 127.0.0.1:8443, MAP geocoding-api.open-meteo.com:443 127.0.0.1:8443\" --ignore-certificate-errors"
+      }
     },
     "assert": {
       "assertions": {
         "largest-contentful-paint": [
           "error",
-          { "maxNumericValue": 2500, "aggregationMethod": "median-run" }
+          {
+            "maxNumericValue": 2500,
+            "aggregationMethod": "median-run"
+          }
         ],
         "cumulative-layout-shift": [
           "error",
-          { "maxNumericValue": 0.1, "aggregationMethod": "median-run" }
+          {
+            "maxNumericValue": 0.1,
+            "aggregationMethod": "median-run"
+          }
         ],
         "total-blocking-time": [
           "error",
-          { "maxNumericValue": 200, "aggregationMethod": "median-run" }
+          {
+            "maxNumericValue": 200,
+            "aggregationMethod": "median-run"
+          }
         ]
       }
     },
