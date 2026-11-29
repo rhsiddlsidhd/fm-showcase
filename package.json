@@ -9,6 +9,7 @@
     "typecheck": "tsc -p tsconfig.app.json && tsc -p tsconfig.node.json",
     "dev": "vite",
     "build": "tsc -p tsconfig.app.json && vite build",
+    "check:bundle": "vite build --manifest --outDir dist-bundle --emptyOutDir --logLevel warn && node .github/scripts/bundle-size/index.ts dist-bundle",
     "preview": "vite preview",
     "lint": "eslint .",
     "lint:fsd": "steiger ./src",

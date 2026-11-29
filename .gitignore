@@ -2,6 +2,7 @@ node_modules
 .omc/
 dist
 dist-e2e
+dist-bundle
 test-results/
 playwright-report/
 .sdd/
