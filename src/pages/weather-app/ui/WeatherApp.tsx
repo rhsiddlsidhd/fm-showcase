@@ -1,4 +1,4 @@
-import { MotionConfig } from "motion/react";
+import { LazyMotion, MotionConfig } from "motion/react";
 import { useState } from "react";
 import { placeLabel } from "../model/place";
 import { METRIC, type Units } from "../model/units";
@@ -13,6 +13,10 @@ import { SearchBox } from "./SearchBox";
 import { UnitsMenu } from "./UnitsMenu";
 
 const NO_RESULT = "No search result found!";
+
+// 애니메이션 기능은 첫 화면을 그린 뒤에 받는다. 첫 화면이 받는 JS를 줄이기 위해서다.
+const loadMotionFeatures = () =>
+  import("./motion-features").then((module) => module.default);
 
 const announcementText = (announcement: Announcement) => {
   switch (announcement.kind) {
@@ -35,62 +39,64 @@ export const WeatherApp = () => {
   const { content, error } = state;
 
   return (
-    <MotionConfig reducedMotion="user">
-      <main className="theme-weather-app dark min-h-dvh bg-background font-sans text-base text-foreground">
-        <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-4 lg:gap-12 lg:px-8 lg:py-12">
-          <header className="flex items-center justify-between">
-            <img
-              src={LOGO}
-              alt="Weather Now"
-              width={197}
-              height={40}
-              className="h-7 w-auto lg:h-10"
-            />
-            <UnitsMenu units={units} onChange={setUnits} />
-          </header>
-          {!error && (
-            <h1 className="text-center font-heading text-5xl/tight font-bold lg:text-6xl">
-              How&apos;s the sky looking today?
-            </h1>
-          )}
-          {!error && (
-            <SearchBox
-              retry={state.retry}
-              searching={state.searchingQuery !== null}
-              onEvent={dispatch}
-              onSelect={(place) => dispatch({ type: "placeSelected", place })}
-            />
-          )}
-          <p role="status" className="sr-only">
-            {announcementText(state.announcement)}
-          </p>
-          {error ? (
-            <ErrorScreen
-              rateLimited={error.rateLimited === true}
-              onRetry={() => dispatch({ type: "retried" })}
-            />
-          ) : content.kind === "noResult" ? (
-            <p className="pt-4 text-center text-2xl font-bold">{NO_RESULT}</p>
-          ) : (
-            content.kind === "place" && (
-              <div className="grid gap-8 lg:grid-cols-[2fr_1fr]">
-                <div className="flex min-w-0 flex-col gap-8 lg:gap-12">
-                  <CurrentWeather
-                    label={placeLabel(content.place)}
-                    current={content.forecast?.current ?? null}
-                    units={units}
-                  />
-                  <DailyForecast
-                    daily={content.forecast?.daily ?? null}
-                    units={units}
-                  />
+    <LazyMotion features={loadMotionFeatures} strict>
+      <MotionConfig reducedMotion="user">
+        <main className="theme-weather-app dark min-h-dvh bg-background font-sans text-base text-foreground">
+          <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-4 lg:gap-12 lg:px-8 lg:py-12">
+            <header className="flex items-center justify-between">
+              <img
+                src={LOGO}
+                alt="Weather Now"
+                width={197}
+                height={40}
+                className="h-7 w-auto lg:h-10"
+              />
+              <UnitsMenu units={units} onChange={setUnits} />
+            </header>
+            {!error && (
+              <h1 className="text-center font-heading text-5xl/tight font-bold lg:text-6xl">
+                How&apos;s the sky looking today?
+              </h1>
+            )}
+            {!error && (
+              <SearchBox
+                retry={state.retry}
+                searching={state.searchingQuery !== null}
+                onEvent={dispatch}
+                onSelect={(place) => dispatch({ type: "placeSelected", place })}
+              />
+            )}
+            <p role="status" className="sr-only">
+              {announcementText(state.announcement)}
+            </p>
+            {error ? (
+              <ErrorScreen
+                rateLimited={error.rateLimited === true}
+                onRetry={() => dispatch({ type: "retried" })}
+              />
+            ) : content.kind === "noResult" ? (
+              <p className="pt-4 text-center text-2xl font-bold">{NO_RESULT}</p>
+            ) : (
+              content.kind === "place" && (
+                <div className="grid gap-8 lg:grid-cols-[2fr_1fr]">
+                  <div className="flex min-w-0 flex-col gap-8 lg:gap-12">
+                    <CurrentWeather
+                      label={placeLabel(content.place)}
+                      current={content.forecast?.current ?? null}
+                      units={units}
+                    />
+                    <DailyForecast
+                      daily={content.forecast?.daily ?? null}
+                      units={units}
+                    />
+                  </div>
+                  <HourlyForecast forecast={content.forecast} units={units} />
                 </div>
-                <HourlyForecast forecast={content.forecast} units={units} />
-              </div>
-            )
-          )}
-        </div>
-      </main>
-    </MotionConfig>
+              )
+            )}
+          </div>
+        </main>
+      </MotionConfig>
+    </LazyMotion>
   );
 };
