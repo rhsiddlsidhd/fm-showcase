@@ -30,7 +30,7 @@ FSD의 레이어 6개와 이 저장소에서의 적용이다. 공통 원칙은 [
 
 | 세그먼트 | 내용 |
 | -------- | ---- |
-| `routes` | React Router 설정. 페이지 슬라이스의 public API만 import한다 |
+| `routes` | React Router 설정. 페이지 슬라이스의 public API(`index.tsx`, 라우트 로더 `@x/app.ts`)만 import한다 |
 | `styles` | 전역 스타일 (`index.css`) |
 
 - 앱 전체 레이아웃은 여기 둔다. 특정 페이지의 레이아웃은 그 페이지 슬라이스에 둔다.
@@ -73,7 +73,8 @@ FSD의 레이어 6개와 이 저장소에서의 적용이다. 공통 원칙은 [
 
 ```
 src/pages/weather-app/
-  index.tsx         페이지 컴포넌트이자 public API. app/routes가 여기만 본다
+  index.tsx         페이지 컴포넌트이자 public API. app/routes가 여기를 본다
+  @x/app.ts         app/routes 전용 라우트 로더 (있을 때, segments.md의 public API)
   ui/               UI 컴포넌트 (표시·동작)
   api/              네트워크 (있을 때)
   model/            상태·검증·변환 (있을 때)
