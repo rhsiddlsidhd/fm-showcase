@@ -14,7 +14,6 @@ import { UnitsMenu } from "./UnitsMenu";
 
 const NO_RESULT = "No search result found!";
 
-
 const announcementText = (announcement: Announcement) => {
   switch (announcement.kind) {
     case "none":
