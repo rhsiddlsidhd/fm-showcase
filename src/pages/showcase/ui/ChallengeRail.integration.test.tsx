@@ -58,15 +58,26 @@ const renderList = () =>
     </MemoryRouter>,
   );
 
-const getCard = (challenge: Challenge) =>
+// 링크는 카드 제목 글자만 감싸고, 카드 내용은 그 링크를 담은 article에 있다.
+const getCardLink = (challenge: Challenge) =>
   screen.getByRole("link", { name: challenge.title });
+
+const getCard = (challenge: Challenge) => {
+  const card = screen
+    .getAllByRole("article")
+    .find((article) =>
+      within(article).queryByRole("link", { name: challenge.title }),
+    );
+  if (!card) throw new Error(`${challenge.title} 카드가 없다`);
+  return card;
+};
 
 describe("ChallengeRail 카드 목록", () => {
   it("등록된 챌린지마다 제목을 이름으로 가진 카드 링크가 하나씩 보인다", () => {
     renderList();
 
     for (const challenge of challenges) {
-      expect(getCard(challenge)).toBeInTheDocument();
+      expect(getCardLink(challenge)).toBeInTheDocument();
     }
   });
 
@@ -114,12 +125,12 @@ describe("ChallengeRail 카드 목록", () => {
     }
   });
 
-  it("카드 안에는 다른 링크나 버튼이 없다", () => {
+  it("카드 안에는 제목 링크 말고 다른 링크나 버튼이 없다", () => {
     renderList();
 
     for (const challenge of challenges) {
       const card = within(getCard(challenge));
-      expect(card.queryAllByRole("link")).toHaveLength(0);
+      expect(card.getAllByRole("link")).toEqual([getCardLink(challenge)]);
       expect(card.queryAllByRole("button")).toHaveLength(0);
     }
   });
@@ -137,7 +148,10 @@ describe("ChallengeRail 카드 목록", () => {
     renderList();
 
     for (const challenge of challenges) {
-      expect(getCard(challenge)).toHaveAttribute("href", `/${challenge.slug}`);
+      expect(getCardLink(challenge)).toHaveAttribute(
+        "href",
+        `/${challenge.slug}`,
+      );
     }
     expect(screen.getAllByRole("link")).toHaveLength(challenges.length);
   });
@@ -151,7 +165,8 @@ describe("ChallengeRail 카드 목록", () => {
     expect(screen.queryByText(/\d+\s*개/)).not.toBeInTheDocument();
   });
 
-  it("카드를 누르면 그 챌린지의 경로로 이동한다", async () => {
+  // 카드의 제목 밖을 눌러도 이동하는지는 클릭 위치를 계산하는 실제 브라우저(E2E)에서 확인한다.
+  it("카드 링크를 누르면 그 챌린지의 경로로 이동한다", async () => {
     const user = userEvent.setup();
     const router = createMemoryRouter(
       [
@@ -165,7 +180,7 @@ describe("ChallengeRail 카드 목록", () => {
     );
     render(<RouterProvider router={router} />);
 
-    await user.click(getCard(challengeC));
+    await user.click(getCardLink(challengeC));
 
     expect(router.state.location.pathname).toBe("/challenge-c");
   });

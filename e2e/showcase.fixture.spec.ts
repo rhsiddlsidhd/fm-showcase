@@ -20,11 +20,16 @@ function cardLink(page: Page, title: string) {
   return page.getByRole("link", { name: new RegExp(title) });
 }
 
+// 링크는 카드 제목 글자만 감싼다. 카드의 자리·크기·포커스 표시는 그 링크를 담은 article이 맡는다.
+function card(page: Page, title: string) {
+  return page.getByRole("article").filter({ has: cardLink(page, title) });
+}
+
 // 카드들을 담은 가로 스크롤 영역(Rail)의 보이는 범위 안에 카드가 전부 들어오는지 본다.
 // 가로 스크롤 영역이 없으면 null을 돌려준다.
 async function measureRail(page: Page) {
   const handles = await Promise.all(
-    titles.map((title) => cardLink(page, title).elementHandle()),
+    titles.map((title) => card(page, title).elementHandle()),
   );
   return page.evaluate((cards) => {
     const findScroller = (element: Element) => {
@@ -61,66 +66,70 @@ async function measureRail(page: Page) {
   }, handles);
 }
 
-// 포커스된 카드 링크와 그 포커스 표시(outline) 영역이 목록의 보이는 영역과
-// 뷰포트 안에 모두 들어오는지 본다. 포커스가 카드에 없으면 null을 돌려준다.
+// 카드 링크에 포커스가 있을 때, 카드와 그 포커스 표시(outline) 영역이 목록의 보이는 영역과
+// 뷰포트 안에 모두 들어오는지 본다. 포커스가 카드 링크에 없으면 null을 돌려준다.
 async function measureFocusedCard(page: Page, title: string) {
-  const handle = await cardLink(page, title).elementHandle();
-  return page.evaluate((card) => {
-    if (!card || document.activeElement !== card) return null;
-    let scroller = card.parentElement;
-    while (scroller) {
-      const overflowX = getComputedStyle(scroller).overflowX;
-      if (overflowX === "auto" || overflowX === "scroll") break;
-      scroller = scroller.parentElement;
-    }
-    if (!scroller) return null;
-    const box = scroller.getBoundingClientRect();
-    const view = {
-      left: Math.max(box.left + scroller.clientLeft, 0),
-      top: Math.max(box.top + scroller.clientTop, 0),
-      right: Math.min(
-        box.left + scroller.clientLeft + scroller.clientWidth,
-        innerWidth,
-      ),
-      bottom: Math.min(
-        box.top + scroller.clientTop + scroller.clientHeight,
-        innerHeight,
-      ),
-    };
-    const style = getComputedStyle(card);
-    const outlineWidth = parseFloat(style.outlineWidth) || 0;
-    const outlineShown = style.outlineStyle !== "none" && outlineWidth > 0;
-    const spread = outlineShown
-      ? Math.max(outlineWidth + (parseFloat(style.outlineOffset) || 0), 0)
-      : 0;
-    const rect = card.getBoundingClientRect();
-    const inside = (r: {
-      left: number;
-      top: number;
-      right: number;
-      bottom: number;
-    }) =>
-      r.left >= view.left - 0.5 &&
-      r.right <= view.right + 0.5 &&
-      r.top >= view.top - 0.5 &&
-      r.bottom <= view.bottom + 0.5;
-    return {
-      outlineShown,
-      linkVisible: inside(rect),
-      outlineVisible: inside({
-        left: rect.left - spread,
-        top: rect.top - spread,
-        right: rect.right + spread,
-        bottom: rect.bottom + spread,
-      }),
-    };
-  }, handle);
+  const link = await cardLink(page, title).elementHandle();
+  const handle = await card(page, title).elementHandle();
+  return page.evaluate(
+    ([link, card]) => {
+      if (!link || !card || document.activeElement !== link) return null;
+      let scroller = card.parentElement;
+      while (scroller) {
+        const overflowX = getComputedStyle(scroller).overflowX;
+        if (overflowX === "auto" || overflowX === "scroll") break;
+        scroller = scroller.parentElement;
+      }
+      if (!scroller) return null;
+      const box = scroller.getBoundingClientRect();
+      const view = {
+        left: Math.max(box.left + scroller.clientLeft, 0),
+        top: Math.max(box.top + scroller.clientTop, 0),
+        right: Math.min(
+          box.left + scroller.clientLeft + scroller.clientWidth,
+          innerWidth,
+        ),
+        bottom: Math.min(
+          box.top + scroller.clientTop + scroller.clientHeight,
+          innerHeight,
+        ),
+      };
+      const style = getComputedStyle(card);
+      const outlineWidth = parseFloat(style.outlineWidth) || 0;
+      const outlineShown = style.outlineStyle !== "none" && outlineWidth > 0;
+      const spread = outlineShown
+        ? Math.max(outlineWidth + (parseFloat(style.outlineOffset) || 0), 0)
+        : 0;
+      const rect = card.getBoundingClientRect();
+      const inside = (r: {
+        left: number;
+        top: number;
+        right: number;
+        bottom: number;
+      }) =>
+        r.left >= view.left - 0.5 &&
+        r.right <= view.right + 0.5 &&
+        r.top >= view.top - 0.5 &&
+        r.bottom <= view.bottom + 0.5;
+      return {
+        outlineShown,
+        cardVisible: inside(rect),
+        outlineVisible: inside({
+          left: rect.left - spread,
+          top: rect.top - spread,
+          right: rect.right + spread,
+          bottom: rect.bottom + spread,
+        }),
+      };
+    },
+    [link, handle] as const,
+  );
 }
 
 // 카드가 화면에서 놓인 자리를 본다. 가로 스크롤 영역과 무관하게 뷰포트 기준이다.
 async function measureGrid(page: Page) {
   const handles = await Promise.all(
-    titles.map((title) => cardLink(page, title).elementHandle()),
+    titles.map((title) => card(page, title).elementHandle()),
   );
   return page.evaluate((cards) => {
     const rects = cards.map((card) => card.getBoundingClientRect());
@@ -152,39 +161,43 @@ async function measureGrid(page: Page) {
   }, handles);
 }
 
-// 포커스된 카드 링크와 그 포커스 표시(outline) 영역이 뷰포트 안에 모두 들어오는지 본다.
+// 카드 링크에 포커스가 있을 때, 카드와 그 포커스 표시(outline) 영역이 뷰포트 안에 모두 들어오는지 본다.
 async function measureFocusedCardInViewport(page: Page, title: string) {
-  const handle = await cardLink(page, title).elementHandle();
-  return page.evaluate((card) => {
-    if (!card || document.activeElement !== card) return null;
-    const style = getComputedStyle(card);
-    const outlineWidth = parseFloat(style.outlineWidth) || 0;
-    const outlineShown = style.outlineStyle !== "none" && outlineWidth > 0;
-    const spread = outlineShown
-      ? Math.max(outlineWidth + (parseFloat(style.outlineOffset) || 0), 0)
-      : 0;
-    const rect = card.getBoundingClientRect();
-    const inViewport = (r: {
-      left: number;
-      top: number;
-      right: number;
-      bottom: number;
-    }) =>
-      r.left >= -0.5 &&
-      r.top >= -0.5 &&
-      r.right <= innerWidth + 0.5 &&
-      r.bottom <= innerHeight + 0.5;
-    return {
-      outlineShown,
-      linkVisible: inViewport(rect),
-      outlineVisible: inViewport({
-        left: rect.left - spread,
-        top: rect.top - spread,
-        right: rect.right + spread,
-        bottom: rect.bottom + spread,
-      }),
-    };
-  }, handle);
+  const link = await cardLink(page, title).elementHandle();
+  const handle = await card(page, title).elementHandle();
+  return page.evaluate(
+    ([link, card]) => {
+      if (!link || !card || document.activeElement !== link) return null;
+      const style = getComputedStyle(card);
+      const outlineWidth = parseFloat(style.outlineWidth) || 0;
+      const outlineShown = style.outlineStyle !== "none" && outlineWidth > 0;
+      const spread = outlineShown
+        ? Math.max(outlineWidth + (parseFloat(style.outlineOffset) || 0), 0)
+        : 0;
+      const rect = card.getBoundingClientRect();
+      const inViewport = (r: {
+        left: number;
+        top: number;
+        right: number;
+        bottom: number;
+      }) =>
+        r.left >= -0.5 &&
+        r.top >= -0.5 &&
+        r.right <= innerWidth + 0.5 &&
+        r.bottom <= innerHeight + 0.5;
+      return {
+        outlineShown,
+        cardVisible: inViewport(rect),
+        outlineVisible: inViewport({
+          left: rect.left - spread,
+          top: rect.top - spread,
+          right: rect.right + spread,
+          bottom: rect.bottom + spread,
+        }),
+      };
+    },
+    [link, handle] as const,
+  );
 }
 
 async function tabTo(page: Page, title: string) {
@@ -196,9 +209,9 @@ async function tabTo(page: Page, title: string) {
   await expect(target).toBeFocused();
 }
 
-// 승인된 세로 황금비를 실제 링크 치수로 확인한다. 서브픽셀 반올림만 허용한다.
+// 승인된 세로 황금비를 실제 카드 치수로 확인한다. 서브픽셀 반올림만 허용한다.
 async function expectGoldenRatio(page: Page, title: string) {
-  const box = await cardLink(page, title).boundingBox();
+  const box = await card(page, title).boundingBox();
   expect(box).not.toBeNull();
   expect(
     Math.abs(box!.height - box!.width * 1.61803398875),
@@ -219,7 +232,7 @@ async function expectRailKeyboardExposure(page: Page) {
     .poll(() => measureFocusedCard(page, lastTitle!))
     .toEqual({
       outlineShown: true,
-      linkVisible: true,
+      cardVisible: true,
       outlineVisible: true,
     });
 }
@@ -230,7 +243,7 @@ async function expectGridKeyboardExposure(page: Page) {
     .poll(() => measureFocusedCardInViewport(page, lastTitle!))
     .toEqual({
       outlineShown: true,
-      linkVisible: true,
+      cardVisible: true,
       outlineVisible: true,
     });
 }
@@ -354,10 +367,10 @@ test.describe("움직임 줄이기 설정", () => {
     page,
   }) => {
     await page.goto("/");
-    const card = cardLink(page, titles[0]!);
-    await expect(card).toBeVisible();
+    const firstCard = card(page, titles[0]!);
+    await expect(firstCard).toBeVisible();
 
-    const top = async () => Math.round((await card.boundingBox())!.y);
+    const top = async () => Math.round((await firstCard.boundingBox())!.y);
     const before = await top();
     // 부유 주기(4.5초)의 절반 가까이 기다린 뒤에도 같은 자리에 있어야 한다.
     // eslint-disable-next-line playwright/no-wait-for-timeout -- 움직이지 않음은 기다릴 상태가 없어 일정 시간 지켜본다.

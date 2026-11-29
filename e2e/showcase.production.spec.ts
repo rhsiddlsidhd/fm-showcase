@@ -5,7 +5,10 @@ test("첫 화면에서 날씨 앱 카드가 제목·난이도·기술 태그·�
 }) => {
   await page.goto("/");
 
-  const card = page.getByRole("link", { name: /Weather app/ });
+  // 링크는 카드 제목만 감싸고, 카드 내용은 그 링크를 담은 article에 있다.
+  const card = page
+    .getByRole("article")
+    .filter({ has: page.getByRole("link", { name: "Weather app" }) });
   await expect(card).toBeVisible();
   await expect(card).toContainText("Weather app");
   await expect(card).toContainText("Intermediate");
