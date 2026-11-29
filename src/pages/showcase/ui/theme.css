@@ -1,8 +1,7 @@
 /* Showcase 테마 (docs/ui/theme.md). 모션 값은 ui/card-motion.ts의 JS 상수로 관리한다. */
 
 .theme-showcase {
-  --sans-font: "Noto Sans KR Variable", sans-serif;
-  --heading-font: var(--sans-font);
+  /* 글꼴은 재정의하지 않고 전역 기본값을 쓴다. 쇼케이스는 재현할 원본 디자인이 없는 페이지다. */
 
   /* 글자 단계: 배지 < 본문 < 카드 제목 */
   --text-xs: 0.8125rem;
@@ -46,11 +45,14 @@
     var(--card-sheen-soft) 25%,
     transparent 55%
   );
-  /* 광택 위에 잡음 질감을 겹친다. 두 카드 컴포넌트가 함께 쓴다. */
-  --card-texture:
-    var(--card-sheen),
-    url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNjAnIGhlaWdodD0nMTYwJz4KPGZpbHRlciBpZD0nbic+CjxmZVR1cmJ1bGVuY2UgdHlwZT0nZnJhY3RhbE5vaXNlJyBiYXNlRnJlcXVlbmN5PScwLjg1JyBudW1PY3RhdmVzPScyJyBzdGl0Y2hUaWxlcz0nc3RpdGNoJyByZXN1bHQ9J3QnLz4KPGZlQ29sb3JNYXRyaXggaW49J3QnIHR5cGU9J3NhdHVyYXRlJyB2YWx1ZXM9JzAnLz4KPGZlQ29tcG9uZW50VHJhbnNmZXI+PGZlRnVuY0EgdHlwZT0nbGluZWFyJyBzbG9wZT0nMC4wNScvPjwvZmVDb21wb25lbnRUcmFuc2Zlcj4KPC9maWx0ZXI+CjxyZWN0IHdpZHRoPScxMDAlJyBoZWlnaHQ9JzEwMCUnIGZpbHRlcj0ndXJsKCNuKScvPgo8L3N2Zz4K");
-  --card-texture-size: 220% 220%, 160px 160px;
+  /* 광택. 두 카드 컴포넌트가 함께 쓴다. */
+  --card-texture: var(--card-sheen);
+  --card-texture-size: 220% 220%;
+  /* 잡음 질감은 배경 이미지가 아니라 가상 요소의 마스크로 그린다. 배경 이미지는 LCP 후보가 되어,
+     장식인 질감이 카드 글자 대신 화면의 가장 큰 콘텐츠로 잡히기 때문이다. 두 카드 컴포넌트가 함께 쓴다. */
+  --card-noise: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNjAnIGhlaWdodD0nMTYwJz4KPGZpbHRlciBpZD0nbic+CjxmZVR1cmJ1bGVuY2UgdHlwZT0nZnJhY3RhbE5vaXNlJyBiYXNlRnJlcXVlbmN5PScwLjg1JyBudW1PY3RhdmVzPScyJyBzdGl0Y2hUaWxlcz0nc3RpdGNoJyByZXN1bHQ9J3QnLz4KPGZlQ29sb3JNYXRyaXggaW49J3QnIHR5cGU9J3NhdHVyYXRlJyB2YWx1ZXM9JzAnLz4KPGZlQ29tcG9uZW50VHJhbnNmZXI+PGZlRnVuY0EgdHlwZT0nbGluZWFyJyBzbG9wZT0nMC4wNScvPjwvZmVDb21wb25lbnRUcmFuc2Zlcj4KPC9maWx0ZXI+CjxyZWN0IHdpZHRoPScxMDAlJyBoZWlnaHQ9JzEwMCUnIGZpbHRlcj0ndXJsKCNuKScvPgo8L3N2Zz4K");
+  --card-noise-size: 160px 160px;
+  --card-noise-color: rgb(128 128 128);
   --card-shadow-base:
     0 2px 8px var(--card-shade-near), 0 16px 24px var(--card-shade-far);
   --card-bevel: inset 0 -1px 0 var(--card-bevel-shade);

@@ -33,7 +33,7 @@ export const ChallengeCard = ({ challenge }: ChallengeCardProps) => {
   return (
     <motion.article
       // 카드 높이가 포커스 표시 여유를 포함해 화면 높이를 넘지 않도록 폭을 제한한다.
-      className={`relative mx-auto flex aspect-(--card-aspect-ratio) w-full max-w-[calc((100dvh-2*(var(--focus-offset)+var(--focus-width)))/var(--card-height-ratio))] flex-col gap-(--card-content-gap) overflow-hidden rounded-(--card-radius) border border-(--card-border-color) bg-(--card-surface) bg-(image:--card-texture) bg-size-(--card-texture-size) p-(--card-padding) text-card-foreground shadow-(--card-shadow) outline-offset-(--focus-offset) outline-ring backdrop-filter-(--card-backdrop-filter) has-[a:focus-visible]:outline-(length:--focus-width) has-[a:is(:hover,:focus-visible)]:bg-(--card-highlight-surface)`}
+      className={`relative isolate mx-auto flex aspect-(--card-aspect-ratio) w-full max-w-[calc((100dvh-2*(var(--focus-offset)+var(--focus-width)))/var(--card-height-ratio))] flex-col gap-(--card-content-gap) overflow-hidden rounded-(--card-radius) border border-(--card-border-color) bg-(--card-surface) bg-(image:--card-texture) bg-size-(--card-texture-size) p-(--card-padding) text-card-foreground shadow-(--card-shadow) outline-offset-(--focus-offset) outline-ring backdrop-filter-(--card-backdrop-filter) before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:bg-(--card-noise-color) before:[mask-image:var(--card-noise)] before:[mask-size:var(--card-noise-size)] has-[a:focus-visible]:outline-(length:--focus-width) has-[a:is(:hover,:focus-visible)]:bg-(--card-highlight-surface)`}
       animate={
         shouldReduceMotion
           ? { y: 0, backgroundPosition: CARD_SHEEN_POSITIONS[0] }

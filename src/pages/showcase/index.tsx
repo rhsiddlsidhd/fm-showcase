@@ -1,4 +1,3 @@
-import "@fontsource-variable/noto-sans-kr";
 import "./ui/theme.css";
 import { challenges } from "./model/challenges";
 import { ChallengeRail } from "./ui/ChallengeRail";
