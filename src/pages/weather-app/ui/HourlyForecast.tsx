@@ -45,7 +45,7 @@ const HourlyContent = ({
           }
         >
           {formatWeekdayLong(date)}
-          <img src={ICON_DROPDOWN} alt="" />
+          <img src={ICON_DROPDOWN} alt="" width={13} height={8} />
         </DropdownMenuTrigger>
         <MenuPanel align="end">
           {forecast.daily.time.map((day) => (
