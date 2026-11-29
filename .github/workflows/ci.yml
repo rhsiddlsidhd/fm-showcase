@@ -24,7 +24,7 @@ jobs:
       - run: npm run test
       - run: npm run build
       - run: npm run check:bundle
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:e2e
 
   # 라우트별 성능을 모바일 랩 측정으로 남긴다(adr/0011-performance-targets-core-web-vitals-good.md).
