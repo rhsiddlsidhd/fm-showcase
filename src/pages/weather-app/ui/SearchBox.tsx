@@ -89,6 +89,8 @@ export const SearchBox = ({ retry, searching, onEvent, onSelect }: Props) => {
         <img
           src={ICON_SEARCH}
           alt=""
+          width={21}
+          height={21}
           className="pointer-events-none absolute top-1/2 left-6 -translate-y-1/2"
         />
         <input

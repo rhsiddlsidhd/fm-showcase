@@ -18,9 +18,10 @@
   --blue-500: hsl(233, 67%, 56%);
   --blue-700: hsl(248, 70%, 36%);
 
-  /* 글꼴: @fontsource-variable 패키지는 family 이름에 " Variable"을 붙인다(설치본에서 확인함) */
-  --sans-font:
-    "DM Sans Variable", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  /* 글꼴: @fontsource-variable 패키지는 family 이름에 " Variable"을 붙인다(설치본에서 확인함).
+     웹 글꼴이 오기 전의 대체 글꼴은 system-ui를 거치지 않고 sans-serif로 둔다. Linux의 system-ui는
+     폭이 넓어 표제가 한 줄 더 늘었다가 웹 글꼴로 바뀌며 줄어, 아래 내용을 밀었다. */
+  --sans-font: "DM Sans Variable", "DM Sans", sans-serif;
   /* 표제("How's the sky looking today?" 등 큰 헤드라인) */
   --heading-font:
     "Bricolage Grotesque Variable", "Bricolage Grotesque", var(--sans-font);

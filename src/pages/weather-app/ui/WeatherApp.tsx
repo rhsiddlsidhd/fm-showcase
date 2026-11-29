@@ -39,7 +39,13 @@ export const WeatherApp = () => {
       <main className="theme-weather-app dark min-h-dvh bg-background font-sans text-base text-foreground">
         <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-4 lg:gap-12 lg:px-8 lg:py-12">
           <header className="flex items-center justify-between">
-            <img src={LOGO} alt="Weather Now" className="h-7 lg:h-10" />
+            <img
+              src={LOGO}
+              alt="Weather Now"
+              width={197}
+              height={40}
+              className="h-7 w-auto lg:h-10"
+            />
             <UnitsMenu units={units} onChange={setUnits} />
           </header>
           {!error && (

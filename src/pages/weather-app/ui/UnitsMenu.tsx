@@ -57,9 +57,9 @@ export const UnitsMenu = ({
           <GhostButton className="flex gap-2.5 rounded-lg bg-card px-4 py-3" />
         }
       >
-        <img src={ICON_UNITS} alt="" />
+        <img src={ICON_UNITS} alt="" width={16} height={16} />
         Units
-        <img src={ICON_DROPDOWN} alt="" />
+        <img src={ICON_DROPDOWN} alt="" width={13} height={8} />
       </DropdownMenuTrigger>
       <MenuPanel align="end">
         <MenuItem onClick={() => onChange(imperial ? METRIC : IMPERIAL)}>
