@@ -16,6 +16,8 @@ const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
 const ERROR_TITLE = "Something went wrong";
 const ERROR_DESCRIPTION =
   "We couldn't connect to the server (API error). Please try again in a few moments.";
+const RATE_LIMITED_DESCRIPTION =
+  "Too many requests. Please wait a moment and try again.";
 
 // Open-Meteo가 잘못된 요청에 돌려주는 HTTP 400 JSON 본문 형태(https://open-meteo.com/en/docs 의 Errors 절).
 // 앱은 reason 문구와 무관하게 상태 코드로 오류를 처리한다.
@@ -51,7 +53,8 @@ const createGate = (): Gate => {
   return gate;
 };
 
-type ReplyKind = "ok" | "http400" | "network" | "notJson";
+type ReplyKind =
+  "ok" | "http400" | "http429" | "http500" | "network" | "notJson";
 
 // 요청 하나에 줄 응답. wait가 있으면 그 약속이 풀린 뒤 응답한다.
 type Reply = { kind: ReplyKind; wait?: Promise<void> | undefined };
@@ -71,6 +74,10 @@ const respond = (
       return HttpResponse.json(okBody);
     case "http400":
       return HttpResponse.json(errorBody, { status: 400 });
+    case "http429":
+      return HttpResponse.json({ error: true }, { status: 429 });
+    case "http500":
+      return HttpResponse.json({ error: true }, { status: 500 });
     case "network":
       return HttpResponse.error();
     case "notJson":
@@ -199,7 +206,7 @@ describe("오류 화면 표시", () => {
   });
 
   it("지역 검색 요청이 네트워크 오류로 실패하면 오류 화면이 나온다", async () => {
-    stubOpenMeteo({ geocoding: [reply("network")] });
+    stubOpenMeteo({ geocoding: [reply("network"), reply("network")] });
     const user = await renderAppLoaded();
 
     await search(user, "Berlin");
@@ -221,7 +228,7 @@ describe("오류 화면 표시", () => {
     ["네트워크 오류로 실패하면", "network"],
     ["200이지만 본문이 JSON이 아니면", "notJson"],
   ] as const)("날씨 요청이 %s 오류 화면이 나온다", async (_, kind) => {
-    stubOpenMeteo({ forecast: [reply(kind)] });
+    stubOpenMeteo({ forecast: [reply(kind), reply(kind)] });
     renderApp();
 
     await expectErrorScreen();
@@ -464,7 +471,7 @@ describe("오류 화면이 나타날 때의 포커스", () => {
   ] as const)(
     "지역 검색이 %s 오류 화면의 Retry 버튼으로 포커스가 이동한다",
     async (_, kind) => {
-      stubOpenMeteo({ geocoding: [reply(kind)] });
+      stubOpenMeteo({ geocoding: [reply(kind), reply(kind)] });
       const user = await renderAppLoaded();
 
       await search(user, "Berlin");
@@ -559,5 +566,63 @@ describe("오류 화면이 나타날 때의 알림 영역", () => {
     await findErrorTitle();
 
     expect(getStatus()).toBeEmptyDOMElement();
+  });
+});
+
+describe("일시적 실패의 자동 재시도", () => {
+  it("지역 검색이 네트워크 오류로 한 번 실패해도 다시 시도해 오류 화면 없이 후보 목록을 보여준다", async () => {
+    const { geocodingRequests } = stubOpenMeteo({
+      geocoding: [reply("network")],
+    });
+    const user = await renderAppLoaded();
+
+    await search(user, "Berlin");
+
+    expect(await screen.findByRole("listbox")).toBeInTheDocument();
+    expect(queryErrorTitle()).not.toBeInTheDocument();
+    expect(geocodingRequests).toHaveLength(2);
+  });
+
+  it("날씨 요청이 서버 오류(500)로 한 번 실패해도 다시 시도해 오류 화면 없이 날씨를 보여준다", async () => {
+    const { forecastRequests } = stubOpenMeteo({
+      forecast: [reply("http500")],
+    });
+
+    await renderAppLoaded();
+
+    expect(queryErrorTitle()).not.toBeInTheDocument();
+    expect(forecastRequests).toHaveLength(2);
+  });
+});
+
+describe("호출 한도 초과", () => {
+  it("지역 검색이 한도 초과(429)로 실패하면 다시 시도하지 않고 기다렸다 다시 하라는 오류 화면이 나온다", async () => {
+    const { geocodingRequests } = stubOpenMeteo({
+      geocoding: [reply("http429")],
+    });
+    const user = await renderAppLoaded();
+
+    await search(user, "Berlin");
+
+    expect(await findErrorTitle()).toBeInTheDocument();
+    expect(
+      screen.getByText(RATE_LIMITED_DESCRIPTION, OUTSIDE_STATUS),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(ERROR_DESCRIPTION)).not.toBeInTheDocument();
+    expect(getRetryButton()).toBeInTheDocument();
+    expect(geocodingRequests).toHaveLength(1);
+  });
+
+  it("날씨 요청이 한도 초과(429)로 실패하면 기다렸다 다시 하라는 오류 화면이 나온다", async () => {
+    const { forecastRequests } = stubOpenMeteo({
+      forecast: [reply("http429")],
+    });
+    renderApp();
+
+    expect(await findErrorTitle()).toBeInTheDocument();
+    expect(
+      screen.getByText(RATE_LIMITED_DESCRIPTION, OUTSIDE_STATUS),
+    ).toBeInTheDocument();
+    expect(forecastRequests).toHaveLength(1);
   });
 });
