@@ -27,8 +27,13 @@ async function startRecording(page: Page, selector: string) {
         node = node.parentElement
       ) {
         const style = getComputedStyle(node);
+        // 단위 행렬은 변형이 없는 것과 같다. WebKit은 none 대신 이 값을 돌려주기도 한다.
+        const transform =
+          style.transform === "matrix(1, 0, 0, 1, 0, 0)"
+            ? "none"
+            : style.transform;
         chain.push(
-          `${style.transform} ${style.translate} ${style.rotate} ${style.scale}`,
+          `${transform} ${style.translate} ${style.rotate} ${style.scale}`,
         );
       }
       return chain.join(" | ");
