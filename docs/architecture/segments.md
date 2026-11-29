@@ -80,5 +80,7 @@ export const WeatherAppPage = () => (
 );
 ```
 
+`pages` 슬라이스는 `app/routes` 전용 public API `@x/app.ts`를 하나 더 둘 수 있다. 여기에는 라우트 로더만 `<슬라이스>Loader`의 named export로 내보낸다. `app/routes`가 이 파일을 정적으로 가져와 진입 청크에 넣으므로, 화면 코드(`ui/`)와 스타일을 가져오지 않는다. 결정과 버린 대안은 [ADR 0014](../../adr/0014-directory-structure-page-app-route-loader.md)에 있다. `app`이 아닌 곳은 `@x`를 가져오지 않는다. 판정은 `eslint.config.js`가 한다.
+
 - 세그먼트마다 index를 또 만들지 않는다. 슬라이스 index 하나면 된다.
 - `shared/ui`와 `shared/lib`는 예외로, index 없이 모듈 파일을 평면으로 둔다.

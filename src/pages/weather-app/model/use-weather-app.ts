@@ -1,5 +1,6 @@
 import { useEffect, useReducer } from "react";
 import { fetchForecast } from "../api/forecast";
+import { takeInitialForecast } from "./initial-forecast";
 import {
   initialWeatherAppState,
   placeOf,
@@ -18,7 +19,11 @@ export const useWeatherApp = () => {
   useEffect(() => {
     if (!place) return;
     const controller = new AbortController();
-    void fetchForecast(place, controller.signal).then((result) => {
+    // 라우트 로더가 먼저 시작한 첫 요청이 있으면 이어받는다. 그 요청은 취소하지 않고 결과만 버린다.
+    const request =
+      (forecastAttempt === 0 && takeInitialForecast(place)) ||
+      fetchForecast(place, controller.signal);
+    void request.then((result) => {
       if (controller.signal.aborted) return;
       if (result.ok) {
         dispatch({ type: "forecastLoaded", place, forecast: result.data });

@@ -1,14 +1,19 @@
-import { useState, type ComponentProps } from "react";
-import { DropdownMenu, DropdownMenuTrigger } from "@/shared/ui/dropdown-menu";
+import { lazy, useState, type ComponentProps } from "react";
 import type { Forecast } from "../api/forecast";
 import { formatTemperature, formatWeekdayLong } from "../model/format";
 import { dayHourlyRows } from "../model/hourly";
 import { toTemperature, type Units } from "../model/units";
 import { ICON_DROPDOWN } from "./assets";
 import { GhostButton } from "./BareButton";
-import { MenuItem, MenuPanel } from "./Menu";
+import { LazyDropdown } from "./LazyDropdown";
 import { UnitValue } from "./UnitValue";
 import { WeatherIconImage } from "./WeatherIconImage";
+
+const DayMenuPanel = lazy(() =>
+  import("./DayMenuPanel").then((module) => ({
+    default: module.DayMenuPanel,
+  })),
+);
 
 const ROWS = 8;
 
@@ -38,23 +43,15 @@ const HourlyContent = ({
 
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <GhostButton className="flex items-center gap-3 rounded-lg bg-(--day-selector) px-4 py-2" />
-          }
-        >
-          {formatWeekdayLong(date)}
-          <img src={ICON_DROPDOWN} alt="" width={13} height={8} />
-        </DropdownMenuTrigger>
-        <MenuPanel align="end">
-          {forecast.daily.time.map((day) => (
-            <MenuItem key={day} onClick={() => setDate(day)}>
-              {formatWeekdayLong(day)}
-            </MenuItem>
-          ))}
-        </MenuPanel>
-      </DropdownMenu>
+      <LazyDropdown
+        trigger={
+          <GhostButton className="flex items-center gap-3 rounded-lg bg-(--day-selector) px-4 py-2">
+            {formatWeekdayLong(date)}
+            <img src={ICON_DROPDOWN} alt="" width={13} height={8} />
+          </GhostButton>
+        }
+        panel={<DayMenuPanel days={forecast.daily.time} onSelect={setDate} />}
+      />
       <HourlyList>
         {dayHourlyRows(forecast, date).map((row) => (
           <HourlyRow

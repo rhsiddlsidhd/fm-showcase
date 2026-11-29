@@ -1,12 +1,12 @@
 {
   "ci": {
     "collect": {
-      "startServerCommand": "npx vite preview --port 4180 --strictPort",
-      "startServerReadyPattern": "localhost:4180",
+      "startServerCommand": "node .github/scripts/deploy-like-server/index.ts dist \"$RUNNER_TEMP/stub.key\" \"$RUNNER_TEMP/stub.crt\" 4180",
+      "startServerReadyPattern": "listening",
       "url": [
-        "http://localhost:4180/",
-        "http://localhost:4180/room-homepage",
-        "http://localhost:4180/weather-app"
+        "https://localhost:4180/",
+        "https://localhost:4180/room-homepage",
+        "https://localhost:4180/weather-app"
       ],
       "numberOfRuns": 3,
       "settings": {
