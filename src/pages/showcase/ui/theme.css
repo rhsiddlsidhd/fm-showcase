@@ -1,8 +1,7 @@
 /* Showcase 테마 (docs/ui/theme.md). 모션 값은 ui/card-motion.ts의 JS 상수로 관리한다. */
 
 .theme-showcase {
-  --sans-font: "Noto Sans KR Variable", sans-serif;
-  --heading-font: var(--sans-font);
+  /* 글꼴은 재정의하지 않고 전역 기본값을 쓴다. 쇼케이스는 재현할 원본 디자인이 없는 페이지다. */
 
   /* 글자 단계: 배지 < 본문 < 카드 제목 */
   --text-xs: 0.8125rem;
