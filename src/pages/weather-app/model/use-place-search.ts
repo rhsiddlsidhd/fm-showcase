@@ -17,19 +17,22 @@ export const usePlaceSearch = (onEvent: (event: SearchEvent) => void) => {
     controllerRef.current = controller;
     clearCandidates();
     onEvent({ type: "searchStarted", query: name });
-    try {
-      const places = await searchPlaces(name, controller.signal);
-      if (controller.signal.aborted) return;
-      if (places.length === 0) {
-        onEvent({ type: "searchNoResult" });
-        return;
-      }
-      setCandidates(places);
-      onEvent({ type: "searchResults" });
-    } catch {
-      if (controller.signal.aborted) return;
-      onEvent({ type: "searchFailed", query: name });
+    const result = await searchPlaces(name, controller.signal);
+    if (controller.signal.aborted) return;
+    if (!result.ok) {
+      onEvent({
+        type: "searchFailed",
+        query: name,
+        ...(result.failure === "rateLimited" && { rateLimited: true }),
+      });
+      return;
     }
+    if (result.data.length === 0) {
+      onEvent({ type: "searchNoResult" });
+      return;
+    }
+    setCandidates(result.data);
+    onEvent({ type: "searchResults" });
   };
 
   return { candidates, search, clearCandidates };

@@ -18,12 +18,17 @@ export const useWeatherApp = () => {
   useEffect(() => {
     if (!place) return;
     const controller = new AbortController();
-    fetchForecast(place, controller.signal)
-      .then((forecast) => dispatch({ type: "forecastLoaded", place, forecast }))
-      .catch(() => {
-        if (controller.signal.aborted) return;
-        dispatch({ type: "forecastFailed" });
+    void fetchForecast(place, controller.signal).then((result) => {
+      if (controller.signal.aborted) return;
+      if (result.ok) {
+        dispatch({ type: "forecastLoaded", place, forecast: result.data });
+        return;
+      }
+      dispatch({
+        type: "forecastFailed",
+        ...(result.failure === "rateLimited" && { rateLimited: true }),
       });
+    });
     return () => controller.abort();
   }, [place, forecastAttempt]);
 

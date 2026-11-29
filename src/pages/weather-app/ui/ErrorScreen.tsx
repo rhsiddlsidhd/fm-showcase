@@ -2,7 +2,13 @@ import { useEffect, useRef } from "react";
 import { ICON_ERROR, ICON_RETRY } from "./assets";
 import { GhostButton } from "./BareButton";
 
-export const ErrorScreen = ({ onRetry }: { onRetry: () => void }) => {
+export const ErrorScreen = ({
+  onRetry,
+  rateLimited = false,
+}: {
+  onRetry: () => void;
+  rateLimited?: boolean;
+}) => {
   const retryRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -17,8 +23,9 @@ export const ErrorScreen = ({ onRetry }: { onRetry: () => void }) => {
           Something went wrong
         </h2>
         <p className="max-w-xl text-base text-(--subtle-text)">
-          We couldn&apos;t connect to the server (API error). Please try again
-          in a few moments.
+          {rateLimited
+            ? "Too many requests. Please wait a moment and try again."
+            : "We couldn't connect to the server (API error). Please try again in a few moments."}
         </p>
       </div>
       <GhostButton
