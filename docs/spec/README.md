@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | [`requirements.md`](requirements.md) | 도메인의 요구사항서를 만들거나 고칠 때. PR에 요구사항과 테스트의 대응을 쓸 때 | 요구사항서의 섹션, 기능 요구사항 작성 기준, ID 규칙 |
 | [`feature-design.md`](feature-design.md) | 도메인의 기능 설계서를 만들거나 고칠 때 | 기능 설계서의 섹션과 작성 기준 |
-| [`api-spec.md`](api-spec.md) | 슬라이스가 외부 API나 루트 `api/`의 함수를 부를 때 | API 명세서를 만드는 조건, 섹션, 작성 기준 |
+| [`api-spec.md`](api-spec.md) | 슬라이스가 외부 API나 루트 `api/`의 함수를 부를 때 | API 명세서를 만드는 조건, 섹션, 작성 기준, 모든 도메인에 적용하는 실패 처리 기준 |
 | [`data-model.md`](data-model.md) | 슬라이스가 데이터 형태를 정의할 때 | 데이터 모델을 만드는 조건, 섹션, 작성 기준 |
 | [`verification.md`](verification.md) | 도메인의 검증 문서를 만들거나 고칠 때 | 검증 문서의 섹션, 검증 시나리오 작성 기준 |
 | [`ux-design.md`](ux-design.md) | 도메인의 화면 설계 문서를 만들거나 고칠 때 | 화면 설계 문서의 섹션과 작성 기준 |
