@@ -8,7 +8,7 @@
 
 | 범주 | 기준 | 예외 | 판정 |
 | --- | --- | --- | --- |
-| 성능 | 모바일 랩 측정에서 LCP 2.5초, CLS 0.1, TBT 200ms 이하([ADR 0011](../../adr/0011-performance-targets-core-web-vitals-good.md)) | 없음 | 리뷰 |
+| 성능 | 모바일 랩 측정에서 LCP 2.5초, CLS 0.1, TBT 200ms 이하([ADR 0011](../../adr/0011-performance-targets-core-web-vitals-good.md)) | 없음 | CI `performance` job (merge를 막지 않음), 리뷰 |
 | 성능 (번들) | 각 라우트가 처음 받는 JS는 압축 365 KiB 이하([ADR 0012](../../adr/0012-performance-budget-initial-js-365kib.md)) | 없음 | CI (`npm run check:bundle`) |
 | 확장성 | 디렉토리 구조는 FSD를 따른다([아키텍처](../architecture/README.md)) | 슬라이스 20개 초과 시 그룹화는 미결정([아키텍처](../architecture/README.md#미결정)) | 설정 (`steiger.config.js`) |
 | 보안 | 브라우저 코드에 비밀값을 두지 않고, 서버 코드는 외부 API 중계만 둔다([시스템 경계](../architecture/boundary.md)) | 없음 | 리뷰 |
@@ -24,6 +24,6 @@
 
 아래 항목은 기준은 있지만 기계가 판정하지 않는다. 리뷰가 확인하고, 판정 수단이 생기면 위 표의 판정 칸을 고친다.
 
-- 성능 목표(LCP, CLS, TBT)는 측정하지 않는다.
+- 성능 목표(LCP, CLS, TBT)는 CI `performance` job이 PR마다 측정하고 목표 대비 결과를 남기지만, merge를 막는 필수 검사는 아니다. 공유 러너의 랩 측정은 실행마다 흔들려서, 결과를 보고 리뷰가 판단한다.
 - 접근성 규칙 중 자동 검사가 잡지 못하는 것(포커스 이동, 실제 화면 낭독기 알림)은 리뷰와 개별 E2E가 확인한다. 자동 검사는 각 라우트의 첫 화면만 본다.
 - 호환성은 E2E가 Chromium에서만 돈다. Firefox·Safari 동작은 확인하지 않는다.

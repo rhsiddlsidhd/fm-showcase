@@ -26,3 +26,22 @@ jobs:
       - run: npm run check:bundle
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+
+  # 라우트별 성능을 모바일 랩 측정으로 남긴다(adr/0011-performance-targets-core-web-vitals-good.md).
+  # 결과와 목표 대비 판정은 job 로그와 artifact에 남는다. merge 필수 검사(verify)에는 넣지 않는다.
+  performance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.17.0
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx lhci autorun
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/reports

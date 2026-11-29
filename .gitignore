@@ -3,6 +3,7 @@ node_modules
 dist
 dist-e2e
 dist-bundle
+.lighthouseci
 test-results/
 playwright-report/
 .sdd/
