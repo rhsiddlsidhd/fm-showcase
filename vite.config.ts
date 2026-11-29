@@ -1,6 +1,7 @@
 import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { normalizePath, type Plugin } from "vite";
 import { configDefaults, defineConfig } from "vitest/config";
@@ -30,6 +31,20 @@ const swapShowcaseRegistry = (): Plugin => ({
   },
 });
 
+// 배포(Vercel)의 응답 헤더를 preview 서버에도 그대로 붙인다.
+// E2E가 빌드 결과를 preview로 띄우므로, 보안 정책 때문에 화면이 깨지면 E2E가 잡는다.
+type VercelConfig = {
+  headers?: { source: string; headers: { key: string; value: string }[] }[];
+};
+const vercelConfig = JSON.parse(
+  readFileSync(new URL("./vercel.json", import.meta.url), "utf8"),
+) as VercelConfig;
+const deployedHeaders = Object.fromEntries(
+  (vercelConfig.headers ?? [])
+    .filter((rule) => rule.source === "/(.*)")
+    .flatMap((rule) => rule.headers.map(({ key, value }) => [key, value])),
+);
+
 export default defineConfig(({ mode }) => ({
   plugins: [
     ...(mode === "e2e" ? [swapShowcaseRegistry()] : []),
@@ -40,6 +55,7 @@ export default defineConfig(({ mode }) => ({
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
+  preview: { headers: deployedHeaders },
   test: {
     environment: "jsdom",
     // E2E는 Playwright가 실행한다.
