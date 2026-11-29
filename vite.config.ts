@@ -31,6 +31,50 @@ const swapShowcaseRegistry = (): Plugin => ({
   },
 });
 
+// 첫 화면인 쇼케이스는 지연 로드하지만, 진입 JS를 받은 뒤에야 페이지 청크를 요청하면 왕복이 하나 더 생긴다.
+// 빌드한 index.html에 쇼케이스 청크와 그 정적 의존 청크의 modulepreload를 넣어 진입 JS와 함께 받게 한다.
+// 코드는 진입 청크에 합치지 않으므로 다른 라우트가 처음 실행하는 JS는 늘지 않는다.
+const SHOWCASE_PAGE = "src/pages/showcase/index.tsx";
+const preloadShowcaseChunks = (): Plugin => ({
+  name: "preload-showcase-chunks",
+  apply: "build",
+  transformIndexHtml: {
+    order: "post",
+    handler(html, { bundle }) {
+      if (!bundle) return html;
+      const chunks = Object.values(bundle).flatMap((output) =>
+        output.type === "chunk" ? [output] : [],
+      );
+      const page = chunks.find((chunk) =>
+        normalizePath(chunk.facadeModuleId ?? "").endsWith(SHOWCASE_PAGE),
+      );
+      if (!page) return html;
+      const files: string[] = [];
+      const visit = (fileName: string) => {
+        const chunk = chunks.find(
+          (candidate) => candidate.fileName === fileName,
+        );
+        if (!chunk || chunk.isEntry || files.includes(fileName)) return;
+        files.push(fileName);
+        chunk.imports.forEach(visit);
+      };
+      visit(page.fileName);
+      return {
+        html,
+        tags: files.map((fileName) => ({
+          tag: "link",
+          attrs: {
+            rel: "modulepreload",
+            crossorigin: true,
+            href: `/${fileName}`,
+          },
+          injectTo: "head" as const,
+        })),
+      };
+    },
+  },
+});
+
 // 배포(Vercel)의 응답 헤더를 preview 서버에도 그대로 붙인다.
 // E2E가 빌드 결과를 preview로 띄우므로, 보안 정책 때문에 화면이 깨지면 E2E가 잡는다.
 type VercelConfig = {
@@ -51,6 +95,7 @@ export default defineConfig(({ mode }) => ({
     react(),
     babel({ presets: [reactCompilerPreset()] }),
     tailwindcss(),
+    preloadShowcaseChunks(),
   ],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
