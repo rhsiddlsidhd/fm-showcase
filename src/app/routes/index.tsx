@@ -1,10 +1,26 @@
-import { createBrowserRouter } from "react-router";
-import { ShowcasePage } from "@/pages/showcase";
-import { RoomHomepagePage } from "@/pages/room-homepage";
-import { WeatherAppPage } from "@/pages/weather-app";
+import { createBrowserRouter, type RouteObject } from "react-router";
 
-export const router = createBrowserRouter([
-  { path: "/", element: <ShowcasePage /> },
-  { path: "/room-homepage", element: <RoomHomepagePage /> },
-  { path: "/weather-app", element: <WeatherAppPage /> },
-]);
+// 페이지는 라우트에 들어갈 때 불러온다. 페이지마다 따로 청크가 나뉘어,
+// 한 라우트가 처음 받는 JS에 다른 페이지의 코드가 섞이지 않는다.
+export const routes: RouteObject[] = [
+  {
+    path: "/",
+    lazy: async () => ({
+      Component: (await import("@/pages/showcase")).ShowcasePage,
+    }),
+  },
+  {
+    path: "/room-homepage",
+    lazy: async () => ({
+      Component: (await import("@/pages/room-homepage")).RoomHomepagePage,
+    }),
+  },
+  {
+    path: "/weather-app",
+    lazy: async () => ({
+      Component: (await import("@/pages/weather-app")).WeatherAppPage,
+    }),
+  },
+];
+
+export const router = createBrowserRouter(routes);
