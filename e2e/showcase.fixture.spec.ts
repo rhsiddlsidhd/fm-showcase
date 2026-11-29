@@ -289,14 +289,20 @@ for (const height of heights) {
       await cardLink(page, titles[0]!).scrollIntoViewIfNeeded();
       const rail = await measureRail(page);
       await page.mouse.move(rail!.pointer.x, rail!.pointer.y);
-      await page.mouse.wheel(2000, 0);
+      // 스냅 목록에서 Firefox는 휠 입력 한 번에 스냅 위치를 한 칸만 옮긴다.
+      // 사용자가 휠을 여러 번 굴리듯, 마지막 카드가 보일 때까지 넘긴다.
+      const lastIndex = titles.indexOf(lastTitle!);
+      const visibleCards = async () =>
+        (await measureRail(page))?.fullyVisible.join(",") ?? "";
+      const lastVisible = async () =>
+        (await measureRail(page))?.fullyVisible.includes(lastIndex) ?? false;
+      for (let i = 0; i < titles.length && !(await lastVisible()); i += 1) {
+        const before = await visibleCards();
+        await page.mouse.wheel(2000, 0);
+        await expect.poll(visibleCards).not.toBe(before);
+      }
 
-      await expect
-        .poll(async () => {
-          const after = await measureRail(page);
-          return after?.fullyVisible.includes(titles.indexOf(lastTitle!));
-        })
-        .toBe(true);
+      await expect.poll(lastVisible).toBe(true);
     });
 
     test("카드 비율은 황금비다", async ({ page }) => {

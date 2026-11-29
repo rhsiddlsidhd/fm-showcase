@@ -109,12 +109,21 @@ export type Visit = { label: string; focused: Ring; unfocused: Ring };
 // 페이지가 이미 어떤 요소에 포커스를 줬다면 blur()만으로는 Chromium의 순차 포커스 탐색 시작점이
 // 그 요소에 남아 첫 Tab이 그 다음 요소로 간다. 그래서 문서 맨 앞에 Tab 순서에 들지 않는 임시 요소를 두고
 // 거기에 포커스를 줘서 시작점을 문서 처음으로 옮긴 뒤 순회하고, 끝나면 지운다.
+// 마지막 요소에서 Tab을 누르면 Chromium은 포커스를 body로 빼지만, Firefox는 브라우저 UI로 넘기며
+// activeElement와 :focus-visible을 그 요소에 남긴다. 그래서 문서 끝에도 Tab 순서에 드는 임시 요소를 두어,
+// 마지막 요소를 떠난 뒤의 링을 모든 엔진에서 같은 조건으로 잰다. 끝 요소에 닿으면 순회를 마친다.
 export async function tabThroughPage(page: Page): Promise<Visit[]> {
   const start = await page.evaluateHandle(() => {
     const element = document.createElement("span");
     element.tabIndex = -1;
     document.body.prepend(element);
     element.focus();
+    return element;
+  });
+  const end = await page.evaluateHandle(() => {
+    const element = document.createElement("span");
+    element.tabIndex = 0;
+    document.body.append(element);
     return element;
   });
   const visits: Visit[] = [];
@@ -140,6 +149,7 @@ export async function tabThroughPage(page: Page): Promise<Visit[]> {
     }
 
     const isBody = await handle.evaluate((el) => el === document.body);
+    const isEnd = await page.evaluate(([a, b]) => a === b, [handle, end]);
     let revisited = false;
     for (const other of seen) {
       if (await page.evaluate(([a, b]) => a === b, [handle, other])) {
@@ -147,7 +157,7 @@ export async function tabThroughPage(page: Page): Promise<Visit[]> {
         break;
       }
     }
-    if (isBody || revisited) break;
+    if (isBody || isEnd || revisited) break;
 
     seen.push(handle);
     previous = {
@@ -157,6 +167,7 @@ export async function tabThroughPage(page: Page): Promise<Visit[]> {
     };
   }
   await start.evaluate((element) => element.remove());
+  await end.evaluate((element) => element.remove());
   return visits;
 }
 
