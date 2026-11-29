@@ -15,7 +15,7 @@
 | 보안 (응답 헤더) | 모든 라우트의 응답이 콘텐츠 출처 제한, 프레임 삽입 금지, MIME 추측 금지, 리퍼러 정책을 선언한다([`vercel.json`](../../vercel.json)) | 인라인 스타일은 허용한다 | 검증 코드 (E2E, preview 서버) |
 | 보안 (의존성) | high 이상의 알려진 취약점이 없다([훅 규칙](../git/hooks.md#의존성-취약점)) | 없음 | CI |
 | 신뢰성 | 외부 API 실패는 [실패 처리 기준](api-spec.md#실패-처리-기준)을 따른다 | 도메인 API 명세에 이유와 함께 쓴 경우 | 검증 코드 (`src/shared/api` 테스트) |
-| 접근성 | [접근성 규칙](../ui/accessibility.md)을 따른다 | 챌린지 라우트는 명암비 기준을 적용하지 않는다 | 설정 (`eslint.config.js`의 jsx-a11y), 리뷰 |
+| 접근성 | [접근성 규칙](../ui/accessibility.md)을 따른다 | 챌린지 라우트는 명암비 기준을 적용하지 않는다 | 설정 (`eslint.config.js`의 jsx-a11y), 검증 코드 (E2E의 WCAG 2.1 A·AA 자동 검사), 리뷰 |
 | 유지보수성 | 타입·린트·포맷·FSD 검사와 전체 테스트를 통과한다([훅 규칙](../git/hooks.md)) | 없음 | CI, 검증 코드 |
 | 호환성 | Chrome·Edge 111+, Firefox 114+, Safari·iOS Safari 16.4+([ADR 0010](../../adr/0010-browser-support-vite-baseline-widely-available.md)). 화면 폭은 [반응형 규칙](../ui/responsive.md)을 따른다 | 챌린지 과제가 정한 반응형 기준 | 검증 코드 (E2E, Chromium만) |
 | 관측 가능성 | 해당 없음. 프로덕션 오류를 수집하지 않는다([ADR 0013](../../adr/0013-observability-no-production-error-collection.md)) | 없음 | 없음 |
@@ -25,5 +25,5 @@
 아래 항목은 기준은 있지만 기계가 판정하지 않는다. 리뷰가 확인하고, 판정 수단이 생기면 위 표의 판정 칸을 고친다.
 
 - 성능 목표와 번들 예산은 측정하지 않는다.
-- 접근성 규칙 중 jsx-a11y가 정적으로 잡지 못하는 것(명암비, 포커스 이동, 실제 화면 낭독기 알림)은 리뷰만 확인한다.
+- 접근성 규칙 중 자동 검사가 잡지 못하는 것(포커스 이동, 실제 화면 낭독기 알림)은 리뷰와 개별 E2E가 확인한다. 자동 검사는 각 라우트의 첫 화면만 본다.
 - 호환성은 E2E가 Chromium에서만 돈다. Firefox·Safari 동작은 확인하지 않는다.
