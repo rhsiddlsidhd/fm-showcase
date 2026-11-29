@@ -20,8 +20,7 @@ type RouteCase = {
 const routes: RouteCase[] = [
   {
     path: "/",
-    // 카드 링크 이름이 제목뿐이라 보이는 글자와 다르다. Issue #222에서 고친다.
-    excluded: ["label-content-name-mismatch"],
+    excluded: [],
     ready: (page) => expect(page.getByRole("main")).toBeVisible(),
   },
   {
