@@ -10,6 +10,7 @@
 | 도메인 | [`spec/README.md`](spec/README.md) |
 | 설계안 | [`spec/README.md`](spec/README.md#산출-위치) |
 | 결정 기록(ADR) | [`spec/adr.md`](spec/adr.md) |
+| 공통 품질 기준선 | [`spec/quality-baseline.md`](spec/quality-baseline.md) |
 | 검증 시나리오 | [`spec/verification.md`](spec/verification.md#검증-시나리오) |
 | 슬라이스, 세그먼트 | [`architecture/segments.md`](architecture/segments.md) |
 | 페이지 컴포넌트 | [`architecture/layers.md`](architecture/layers.md#pages) |
