@@ -6,6 +6,7 @@
 
 - 키가 필요 없고 CORS를 허용하는 외부 API는 브라우저에서 직접 호출한다.
 - 키가 필요하거나 CORS를 막아 둔 외부 API는 Vercel Functions로 중계한다. 별도 서버를 배포하지 않는다([ADR 0001](../../adr/0001-external-api-vercel-functions.md)).
+- 브라우저에서 직접 호출하는 외부 API의 주소는 [`vercel.json`](../../vercel.json)의 `Content-Security-Policy` `connect-src`에 더한다. 빠지면 배포 환경의 브라우저가 요청을 막는다. preview 서버도 같은 헤더를 붙여 E2E가 이 누락을 잡는다.
 
 ## Vercel Functions
 

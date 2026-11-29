@@ -12,6 +12,7 @@
 | 성능 (번들) | 각 라우트가 처음 받는 JS는 압축 365 KiB 이하([ADR 0012](../../adr/0012-performance-budget-initial-js-365kib.md)) | 없음 | 리뷰 |
 | 확장성 | 디렉토리 구조는 FSD를 따른다([아키텍처](../architecture/README.md)) | 슬라이스 20개 초과 시 그룹화는 미결정([아키텍처](../architecture/README.md#미결정)) | 설정 (`steiger.config.js`) |
 | 보안 | 브라우저 코드에 비밀값을 두지 않고, 서버 코드는 외부 API 중계만 둔다([시스템 경계](../architecture/boundary.md)) | 없음 | 리뷰 |
+| 보안 (응답 헤더) | 모든 라우트의 응답이 콘텐츠 출처 제한, 프레임 삽입 금지, MIME 추측 금지, 리퍼러 정책을 선언한다([`vercel.json`](../../vercel.json)) | 인라인 스타일은 허용한다 | 검증 코드 (E2E, preview 서버) |
 | 보안 (의존성) | high 이상의 알려진 취약점이 없다([훅 규칙](../git/hooks.md#의존성-취약점)) | 없음 | CI |
 | 신뢰성 | 외부 API 실패는 [실패 처리 기준](api-spec.md#실패-처리-기준)을 따른다 | 도메인 API 명세에 이유와 함께 쓴 경우 | 리뷰 |
 | 접근성 | [접근성 규칙](../ui/accessibility.md)을 따른다 | 챌린지 라우트는 명암비 기준을 적용하지 않는다 | 설정 (`eslint.config.js`의 jsx-a11y), 리뷰 |
