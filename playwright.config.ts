@@ -31,8 +31,12 @@ export default defineConfig({
     {
       // 챌린지 페이지는 운영 빌드에 그대로 있다. 외부 API는 스펙에서 경로 가로채기로 대역 처리한다.
       // 쇼케이스 스펙을 뺀 모든 스펙을 실행해, 새 챌린지 스펙이 등록 없이도 빠지지 않게 한다.
+      // 파일 이름이 .chromium.spec.ts면 Chromium 전용 기능을 검증하므로 다른 엔진에서는 돌리지 않는다.
       name: `${engine}-challenges`,
-      testIgnore: /showcase.(production|fixture).spec.ts$/,
+      testIgnore: [
+        /showcase.(production|fixture).spec.ts$/,
+        ...(engine === "chromium" ? [] : [/.chromium.spec.ts$/]),
+      ],
       use: { ...devices[device], baseURL: "http://localhost:4173" },
     },
   ]),
