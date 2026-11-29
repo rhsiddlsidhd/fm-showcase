@@ -1,3 +1,5 @@
+import { requestJson, type RequestResult } from "@/shared/api";
+
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 
 export type Forecast = {
@@ -26,7 +28,7 @@ export type Forecast = {
 export async function fetchForecast(
   coordinates: { latitude: number; longitude: number },
   signal?: AbortSignal,
-): Promise<Forecast> {
+): Promise<RequestResult<Forecast>> {
   const url = new URL(FORECAST_URL);
   url.search = new URLSearchParams({
     latitude: String(coordinates.latitude),
@@ -38,10 +40,6 @@ export async function fetchForecast(
     timezone: "auto",
     forecast_days: "7",
   }).toString();
-  const response = await fetch(url, { signal: signal ?? null });
-  if (!response.ok) {
-    throw new Error(`Forecast request failed: ${response.status}`);
-  }
   // 응답 형태는 Open-Meteo 계약을 믿는다. 런타임 검증은 하지 않는다.
-  return (await response.json()) as Forecast;
+  return requestJson<Forecast>(url, signal);
 }

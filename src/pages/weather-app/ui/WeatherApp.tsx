@@ -59,7 +59,10 @@ export const WeatherApp = () => {
             {announcementText(state.announcement)}
           </p>
           {error ? (
-            <ErrorScreen onRetry={() => dispatch({ type: "retried" })} />
+            <ErrorScreen
+              rateLimited={error.rateLimited === true}
+              onRetry={() => dispatch({ type: "retried" })}
+            />
           ) : content.kind === "noResult" ? (
             <p className="pt-4 text-center text-2xl font-bold">{NO_RESULT}</p>
           ) : (

@@ -19,20 +19,25 @@ export type Announcement =
 // 알림 영역에 지역 날씨를 알릴 시점. 두 시점은 함께 참이 될 수 없다.
 type WeatherNotice = "none" | "onForecast" | "onSearchResults";
 
-export type AppError = { kind: "search" | "weather"; query: string | null };
+// rateLimited는 호출 한도 초과로 실패했을 때만 둔다. 오류 화면이 기다렸다 다시 하라고 안내한다.
+export type AppError = {
+  kind: "search" | "weather";
+  query: string | null;
+  rateLimited?: true;
+};
 
 // 검색창이 알리는 검색 한 번의 진행 단계.
 export type SearchEvent =
   | { type: "searchStarted"; query: string }
   | { type: "searchResults" }
   | { type: "searchNoResult" }
-  | { type: "searchFailed"; query: string };
+  | { type: "searchFailed"; query: string; rateLimited?: true };
 
 export type WeatherAppEvent =
   | SearchEvent
   | { type: "placeSelected"; place: Place }
   | { type: "forecastLoaded"; place: Place; forecast: Forecast }
-  | { type: "forecastFailed" }
+  | { type: "forecastFailed"; rateLimited?: true }
   | { type: "retried" };
 
 export type WeatherAppState = {
@@ -109,7 +114,11 @@ export const weatherAppReducer = (
       return {
         ...state,
         searchingQuery: null,
-        error: { kind: "search", query: event.query },
+        error: {
+          kind: "search",
+          query: event.query,
+          ...(event.rateLimited && { rateLimited: true }),
+        },
         announcement: NONE,
       };
     case "placeSelected":
@@ -145,7 +154,11 @@ export const weatherAppReducer = (
     case "forecastFailed":
       return {
         ...state,
-        error: state.error ?? { kind: "weather", query: state.searchingQuery },
+        error: state.error ?? {
+          kind: "weather",
+          query: state.searchingQuery,
+          ...(event.rateLimited && { rateLimited: true }),
+        },
         searchingQuery: null,
         announcement: NONE,
       };
