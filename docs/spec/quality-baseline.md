@@ -17,7 +17,7 @@
 | 접근성 | [접근성 규칙](../ui/accessibility.md)을 따른다 | 챌린지 라우트는 명암비 기준을 적용하지 않는다 | 설정 (`eslint.config.js`의 jsx-a11y), 리뷰 |
 | 유지보수성 | 타입·린트·포맷·FSD 검사와 전체 테스트를 통과한다([훅 규칙](../git/hooks.md)) | 없음 | CI, 검증 코드 |
 | 호환성 | Chrome·Edge 111+, Firefox 114+, Safari·iOS Safari 16.4+([ADR 0010](../../adr/0010-browser-support-vite-baseline-widely-available.md)). 화면 폭은 [반응형 규칙](../ui/responsive.md)을 따른다 | 챌린지 과제가 정한 반응형 기준 | 검증 코드 (E2E, Chromium만) |
-| 관측 가능성 | 해당 없음. 프로덕션 오류를 수집하지 않는다 | 없음 | 없음 |
+| 관측 가능성 | 해당 없음. 프로덕션 오류를 수집하지 않는다([ADR 0013](../../adr/0013-observability-no-production-error-collection.md)) | 없음 | 없음 |
 
 ## 판정이 리뷰에 머문 항목
 
