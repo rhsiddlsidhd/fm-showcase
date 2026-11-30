@@ -12,7 +12,10 @@ export const useIpTracker = (
   initialLookup?: Promise<RequestResult<IpifyResponse>>,
 ) => {
   const [state, dispatch] = useReducer(ipTrackerReducer, initialIpTrackerState);
-  const [announcement, setAnnouncement] = useState("");
+  const [announcement, setAnnouncement] = useState({
+    text: "",
+    submission: 0,
+  });
 
   useEffect(() => {
     let active = true;
@@ -48,8 +51,14 @@ export const useIpTracker = (
           result,
         });
       }
-      if (result.ok) setAnnouncement(resultAnnouncement(result.data));
-      else setAnnouncement("");
+      if (result.ok) {
+        setAnnouncement({
+          text: resultAnnouncement(result.data),
+          submission: state.submissionCount,
+        });
+      } else {
+        setAnnouncement({ text: "", submission: state.submissionCount });
+      }
     });
     return () => {
       active = false;
@@ -57,12 +66,17 @@ export const useIpTracker = (
         controller.abort();
       }
     };
-  }, [initialLookup, state.pending]);
+  }, [initialLookup, state.pending, state.submissionCount]);
 
   return {
     state,
     dispatch,
     announcement:
-      state.pending?.kind === "search" ? "Searching…" : announcement,
+      state.pending?.kind === "search"
+        ? "Searching…"
+        : state.formError?.kind === "invalid" &&
+            announcement.submission < state.submissionCount
+          ? ""
+          : announcement.text,
   };
 };
