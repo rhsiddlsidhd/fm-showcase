@@ -33,10 +33,43 @@ describe("첫 날씨 요청", () => {
     await screen.findByText("Berlin, Germany", {}, { timeout: 5000 });
 
     expect(requests.count).toBe(1);
-    expect(Object.values(router.state.loaderData)).toEqual([
-      { ok: true, data: forecastBerlin7d },
-    ]);
+    const [loaderData] = Object.values(router.state.loaderData) as [
+      { forecast: Promise<unknown> },
+    ];
+    await expect(loaderData.forecast).resolves.toEqual({
+      ok: true,
+      data: forecastBerlin7d,
+    });
     expect(screen.getAllByText("3°").length).toBeGreaterThan(0);
+  });
+
+  it("날씨 응답이 오기 전에 페이지를 그리고 응답이 오면 날씨를 채운다", async () => {
+    let respond = () => {};
+    const responded = new Promise<void>((resolve) => {
+      respond = resolve;
+    });
+    let requests = 0;
+    server.use(
+      http.get(FORECAST_URL, async () => {
+        requests += 1;
+        await responded;
+        return HttpResponse.json(forecastBerlin7d);
+      }),
+    );
+    render(<RouterProvider router={createWeatherRouter()} />);
+
+    expect(
+      await screen.findByRole(
+        "heading",
+        { name: "How's the sky looking today?" },
+        { timeout: 5000 },
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Berlin, Germany")).not.toBeInTheDocument();
+
+    respond();
+    expect(await screen.findByText("Berlin, Germany")).toBeInTheDocument();
+    expect(requests).toBe(1);
   });
 
   it("초기 요청이 한도 초과로 실패하면 오류를 보이고 Retry로 다시 요청한다", async () => {
