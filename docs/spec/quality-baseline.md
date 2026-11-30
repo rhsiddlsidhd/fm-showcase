@@ -17,7 +17,7 @@
 | 신뢰성 | 외부 API 실패는 [실패 처리 기준](api-spec.md#실패-처리-기준)을 따른다 | 도메인 API 명세에 이유와 함께 쓴 경우 | 검증 코드 (`src/shared/api` 테스트) |
 | 접근성 | [접근성 규칙](../ui/accessibility.md)을 따른다 | 챌린지 라우트는 명암비 기준을 적용하지 않는다 | 설정 (`eslint.config.js`의 jsx-a11y), 검증 코드 (E2E의 WCAG 2.1 A·AA 자동 검사), 리뷰 |
 | 유지보수성 | 타입·린트·포맷·FSD 검사와 전체 테스트를 통과한다([훅 규칙](../git/hooks.md)) | 없음 | CI, 검증 코드 |
-| 호환성 | Chrome·Edge 111+, Firefox 114+, Safari·iOS Safari 16.4+([ADR 0010](../../adr/0010-browser-support-vite-baseline-widely-available.md)). 화면 폭은 [반응형 규칙](../ui/responsive.md)을 따른다 | 챌린지 과제가 정한 반응형 기준 | 검증 코드 (E2E, Chromium만) |
+| 호환성 | Chrome·Edge 111+, Firefox 114+, Safari·iOS Safari 16.4+([ADR 0010](../../adr/0010-browser-support-vite-baseline-widely-available.md)). 화면 폭은 [반응형 규칙](../ui/responsive.md)을 따른다 | 챌린지 과제가 정한 반응형 기준 | 검증 코드 (E2E, Chromium·Firefox·WebKit) |
 | 관측 가능성 | 해당 없음. 프로덕션 오류를 수집하지 않는다([ADR 0013](../../adr/0013-observability-no-production-error-collection.md)) | 없음 | 없음 |
 
 ## 판정이 리뷰에 머문 항목
@@ -26,4 +26,4 @@
 
 - 성능 목표(LCP, CLS, TBT)는 CI `performance` job이 PR마다 측정하고 목표 대비 결과를 남기지만, merge를 막는 필수 검사는 아니다. 공유 러너의 랩 측정은 실행마다 흔들려서, 결과를 보고 리뷰가 판단한다. 측정 중 외부 API(Open-Meteo)는 E2E fixture를 응답하는 대역이 받는다(`.github/scripts/open-meteo-stub`). 실제 API의 응답 여부에 따라 데이터가 그려지기 전 화면이 LCP로 잡히는 거짓 결과를 막기 위해서다. 빌드 결과는 배포(Vercel)와 같은 HTTP/2와 brotli 압축으로 응답하는 서버가 낸다(`.github/scripts/deploy-like-server`). 측정은 연결 수와 전송 크기로 시간을 계산하므로, 전송 조건이 배포와 다르면 배포보다 느린 값이 나오기 때문이다.
 - 접근성 규칙 중 자동 검사가 잡지 못하는 것(포커스 이동, 실제 화면 낭독기 알림)은 리뷰와 개별 E2E가 확인한다. 자동 검사는 각 라우트의 첫 화면만 본다.
-- 호환성은 E2E가 Chromium에서만 돈다. Firefox·Safari 동작은 확인하지 않는다.
+- 호환성 E2E는 Playwright가 설치하는 최신 엔진의 데스크톱 기기 설정에서 돈다. 최소 지원 버전(Chrome·Edge 111, Firefox 114, Safari 16.4)과 iOS Safari 동작은 확인하지 않는다.
