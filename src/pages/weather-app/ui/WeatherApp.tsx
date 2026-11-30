@@ -34,7 +34,7 @@ const announcementText = (announcement: Announcement) => {
 export const WeatherApp = ({
   initialForecast,
 }: {
-  initialForecast: RequestResult<Forecast> | undefined;
+  initialForecast: Promise<RequestResult<Forecast>> | undefined;
 }) => {
   const { state, dispatch } = useWeatherApp(initialForecast);
   const [units, setUnits] = useState<Units>(METRIC);

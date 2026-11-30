@@ -8,6 +8,8 @@ import { WeatherApp } from "./ui/WeatherApp";
 import type { RequestResult } from "@/shared/api";
 
 export const WeatherAppPage = () => {
-  const initialForecast = useLoaderData<RequestResult<Forecast>>();
-  return <WeatherApp initialForecast={initialForecast} />;
+  const { forecast } = useLoaderData<{
+    forecast: Promise<RequestResult<Forecast>>;
+  }>();
+  return <WeatherApp initialForecast={forecast} />;
 };
