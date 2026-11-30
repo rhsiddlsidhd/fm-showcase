@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import forecastBerlin7d from "../api/fixtures/forecast-berlin-7d.json";
 import geocodingNoCountry from "../api/fixtures/geocoding-no-country.json";
 import { setupTestServer } from "@/shared/test";
-import { WeatherAppPage } from "../index";
+import { WeatherApp } from "./WeatherApp";
 
 const server = setupTestServer();
 
@@ -27,7 +27,7 @@ const stubOpenMeteo = () => {
 const selectNowhere = async () => {
   stubOpenMeteo();
   const user = userEvent.setup();
-  render(<WeatherAppPage />);
+  render(<WeatherApp initialForecast={undefined} />);
   await screen.findByText("Berlin, Germany");
 
   await user.type(screen.getByRole("combobox"), "Nowhere{Enter}");

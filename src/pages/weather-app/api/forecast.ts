@@ -1,4 +1,5 @@
 import { requestJson, type RequestResult } from "@/shared/api";
+import { BERLIN } from "../model/place";
 
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 
@@ -43,3 +44,5 @@ export async function fetchForecast(
   // 응답 형태는 Open-Meteo 계약을 믿는다. 런타임 검증은 하지 않는다.
   return requestJson<Forecast>(url, signal);
 }
+
+export const loadInitialForecast = () => fetchForecast(BERLIN);

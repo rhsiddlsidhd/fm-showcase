@@ -7,7 +7,7 @@ import forecastBerlin7d from "../api/fixtures/forecast-berlin-7d.json";
 import geocodingBerlin from "../api/fixtures/geocoding-berlin.json";
 import geocodingNoResults from "../api/fixtures/geocoding-no-results.json";
 import { setupTestServer, stubPrefersReducedMotion } from "@/shared/test";
-import { WeatherAppPage } from "../index";
+import { WeatherApp } from "./WeatherApp";
 
 const server = setupTestServer();
 
@@ -34,7 +34,7 @@ const stubForecast = (body: Record<string, unknown> = forecastBerlin1d) => {
 // 최초 진입 Berlin 날씨가 표시될 때까지 기다린 뒤 조작을 시작한다.
 const renderApp = async () => {
   const user = userEvent.setup();
-  render(<WeatherAppPage />);
+  render(<WeatherApp initialForecast={undefined} />);
   await screen.findByText("Berlin, Germany");
   return user;
 };

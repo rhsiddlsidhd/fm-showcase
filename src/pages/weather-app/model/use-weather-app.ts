@@ -1,6 +1,7 @@
 import { useEffect, useReducer } from "react";
-import { fetchForecast } from "../api/forecast";
-import { takeInitialForecast } from "./initial-forecast";
+import { fetchForecast, type Forecast } from "../api/forecast";
+import type { RequestResult } from "@/shared/api";
+import { BERLIN } from "./place";
 import {
   initialWeatherAppState,
   placeOf,
@@ -8,7 +9,10 @@ import {
 } from "./weather-app-state";
 
 // 화면 상태와 날씨 요청 시점을 묶는다. 지역이 바뀌거나 다시 시도할 때 날씨를 요청한다.
-export const useWeatherApp = () => {
+// 첫 지역의 첫 시도는 라우트 로더가 시작한 요청을 이어받는다.
+export const useWeatherApp = (
+  initialForecast?: Promise<RequestResult<Forecast>>,
+) => {
   const [state, dispatch] = useReducer(
     weatherAppReducer,
     initialWeatherAppState,
@@ -19,10 +23,10 @@ export const useWeatherApp = () => {
   useEffect(() => {
     if (!place) return;
     const controller = new AbortController();
-    // 라우트 로더가 먼저 시작한 첫 요청이 있으면 이어받는다. 그 요청은 취소하지 않고 결과만 버린다.
     const request =
-      (forecastAttempt === 0 && takeInitialForecast(place)) ||
-      fetchForecast(place, controller.signal);
+      initialForecast && forecastAttempt === 0 && place === BERLIN
+        ? initialForecast
+        : fetchForecast(place, controller.signal);
     void request.then((result) => {
       if (controller.signal.aborted) return;
       if (result.ok) {
@@ -35,7 +39,7 @@ export const useWeatherApp = () => {
       });
     });
     return () => controller.abort();
-  }, [place, forecastAttempt]);
+  }, [place, forecastAttempt, initialForecast]);
 
   return { state, dispatch };
 };

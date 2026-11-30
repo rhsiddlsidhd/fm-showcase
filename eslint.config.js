@@ -26,18 +26,6 @@ const crossImportPublicApi = {
   regex: "(^|/)@x(/|$)",
   message: "Slices on one layer do not import each other, even through @x.",
 };
-// The one @x a page may expose is @x/app: route loaders that app/routes keeps
-// in the entry chunk (adr/0014-directory-structure-page-app-route-loader.md). Only app
-// imports it from outside; the slice's own segments may reach it relatively.
-const appRouteLoaderOnly = {
-  regex: "^(?!@/pages/[^/]+/@x/app$).*(^|/)@x(/|$)",
-  message:
-    "app imports only a page's @x/app route loader; no other @x is allowed.",
-};
-const ownRouteLoaderOnly = {
-  regex: "^(?!\\.\\./@x/app$).*(^|/)@x(/|$)",
-  message: "Slices on one layer do not import each other, even through @x.",
-};
 const assetConstantsImport = {
   regex: "(^|/)assets$",
   message: "Verify asset paths as strings instead of importing ui/assets.",
@@ -336,7 +324,7 @@ export default defineConfig(
     rules: {
       "no-restricted-imports": [
         "error",
-        { patterns: [sharedModuleImport, appRouteLoaderOnly] },
+        { patterns: [sharedModuleImport, crossImportPublicApi] },
       ],
     },
   },
@@ -350,7 +338,7 @@ export default defineConfig(
             sharedModuleImport,
             sliceThemeImport,
             segmentCssImport,
-            ownRouteLoaderOnly,
+            crossImportPublicApi,
           ],
         },
       ],
@@ -440,11 +428,7 @@ export default defineConfig(
   {
     // Only files outside the frozen segments reach this block.
     files: ["src/{pages,widgets,features,entities}/*/*/**/*.{ts,tsx}"],
-    ignores: [
-      "src/{pages,widgets,features,entities}/*/{ui,model,api,lib}/**",
-      // A page's route loaders for app/routes (adr/0014-directory-structure-page-app-route-loader.md).
-      "src/pages/*/@x/app.ts",
-    ],
+    ignores: ["src/{pages,widgets,features,entities}/*/{ui,model,api,lib}/**"],
     rules: {
       "check-file/filename-blocklist": [
         "error",
@@ -487,12 +471,15 @@ export default defineConfig(
       "no-restricted-syntax": [
         "error",
         {
-          selector: "CallExpression[callee.name=/^use[A-Z]/]",
-          message: "Move hooks into a ui/ component; the page only arranges.",
+          selector: "CallExpression[callee.name=/^use(?!LoaderData$)[A-Z]/]",
+          message:
+            "Move hooks other than useLoaderData into a ui/ component; the page only arranges.",
         },
         {
-          selector: "CallExpression[callee.property.name=/^use[A-Z]/]",
-          message: "Move hooks into a ui/ component; the page only arranges.",
+          selector:
+            "CallExpression[callee.property.name=/^use(?!LoaderData$)[A-Z]/]",
+          message:
+            "Move hooks other than useLoaderData into a ui/ component; the page only arranges.",
         },
         {
           selector: "JSXAttribute[name.name=/^on[A-Z]/]",
@@ -537,7 +524,7 @@ export default defineConfig(
           patterns: [
             sharedModuleImport,
             sliceThemeImport,
-            ownRouteLoaderOnly,
+            crossImportPublicApi,
             assetConstantsImport,
           ],
         },

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import forecastBerlin1d from "../api/fixtures/forecast-berlin-1d.json";
 import forecastBerlin7d from "../api/fixtures/forecast-berlin-7d.json";
 import { setupTestServer } from "@/shared/test";
-import { WeatherAppPage } from "../index";
+import { WeatherApp } from "./WeatherApp";
 
 const server = setupTestServer();
 
@@ -60,7 +60,7 @@ const withHourlyCode = (time: string, code: number): ForecastBody => {
   };
 };
 
-const renderApp = () => render(<WeatherAppPage />);
+const renderApp = () => render(<WeatherApp initialForecast={undefined} />);
 
 const waitForBerlinWeather = () => screen.findByText("Berlin, Germany");
 

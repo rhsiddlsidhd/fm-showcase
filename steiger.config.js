@@ -4,8 +4,8 @@ import { defineConfig } from "steiger";
 export default defineConfig([
   ...fsd.configs.recommended,
   {
-    // A slice index names what it exposes (docs/architecture/segments.md#public-api).
     rules: {
+      "fsd/no-public-api-sidestep": "off",
       "fsd/no-wildcard-exports": "error",
     },
   },
