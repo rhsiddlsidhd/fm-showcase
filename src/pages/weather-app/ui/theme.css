@@ -18,13 +18,16 @@
   --blue-500: hsl(233, 67%, 56%);
   --blue-700: hsl(248, 70%, 36%);
 
-  /* 글꼴: @fontsource-variable 패키지는 family 이름에 " Variable"을 붙인다(설치본에서 확인함).
+  /* 글꼴(docs/ui/theme.md#글꼴): 본문은 굵기를 넷 쓰므로 가변 글꼴, 표제(700)와 기온 기울임꼴(600)은
+     한 굵기만 쓰므로 굵기별 파일이다. 가변 패키지는 family 이름에 " Variable"을 붙이고 굵기별 패키지는
+     붙이지 않는다(설치본에서 확인함). "DM Sans"는 기울임꼴 600만 있어 본문 목록에 넣지 않는다.
      웹 글꼴이 오기 전의 대체 글꼴은 system-ui를 거치지 않고 sans-serif로 둔다. Linux의 system-ui는
      폭이 넓어 표제가 한 줄 더 늘었다가 웹 글꼴로 바뀌며 줄어, 아래 내용을 밀었다. */
-  --sans-font: "DM Sans Variable", "DM Sans", sans-serif;
+  --sans-font: "DM Sans Variable", sans-serif;
   /* 표제("How's the sky looking today?" 등 큰 헤드라인) */
-  --heading-font:
-    "Bricolage Grotesque Variable", "Bricolage Grotesque", var(--sans-font);
+  --heading-font: "Bricolage Grotesque", var(--sans-font);
+  /* 기온 숫자의 기울임꼴 */
+  --temperature-font: "DM Sans", var(--sans-font);
 
   /* 스타일 가이드: Body Copy 18px */
   --text-base: 18px;

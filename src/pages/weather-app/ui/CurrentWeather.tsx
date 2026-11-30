@@ -60,7 +60,7 @@ export const CurrentWeather = ({
           <div className="flex items-center gap-5">
             <WeatherIconImage code={current.weather_code} className="size-30" />
             <UnitValue
-              className="text-8xl font-semibold italic"
+              className="font-(family-name:--temperature-font) text-8xl font-semibold italic"
               value={formatTemperature(
                 toTemperature(current.temperature_2m, units),
               )}
