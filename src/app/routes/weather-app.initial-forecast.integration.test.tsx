@@ -3,27 +3,16 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { describe, expect, it } from "vitest";
-import forecastBerlin7d from "../api/fixtures/forecast-berlin-7d.json";
-import { loadInitialForecast } from "../api/forecast";
+import forecastBerlin7d from "@/pages/weather-app/api/fixtures/forecast-berlin-7d.json";
 import { setupTestServer } from "@/shared/test";
-import { WeatherAppPage } from "../index";
+import { routes } from "./index";
 
 const server = setupTestServer();
 
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 
 const createWeatherRouter = () =>
-  createMemoryRouter(
-    [
-      {
-        path: "/weather-app",
-        loader: loadInitialForecast,
-        Component: WeatherAppPage,
-        HydrateFallback: () => <p role="status">Loading...</p>,
-      },
-    ],
-    { initialEntries: ["/weather-app"] },
-  );
+  createMemoryRouter(routes, { initialEntries: ["/weather-app"] });
 
 const countForecastRequests = () => {
   const counter = { count: 0 };
