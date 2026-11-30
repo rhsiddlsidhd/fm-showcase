@@ -1,5 +1,8 @@
 import { domMin, LazyMotion, MotionConfig } from "motion/react";
 import { useState } from "react";
+import { useLoaderData } from "react-router";
+import type { Forecast } from "../api/forecast";
+import type { RequestResult } from "@/shared/api";
 import { placeLabel } from "../model/place";
 import { METRIC, type Units } from "../model/units";
 import { useWeatherApp } from "../model/use-weather-app";
@@ -30,7 +33,8 @@ const announcementText = (announcement: Announcement) => {
 };
 
 export const WeatherApp = () => {
-  const { state, dispatch } = useWeatherApp();
+  const initialForecast = useLoaderData<RequestResult<Forecast>>();
+  const { state, dispatch } = useWeatherApp(initialForecast);
   const [units, setUnits] = useState<Units>(METRIC);
   const { content, error } = state;
 
