@@ -1,10 +1,15 @@
 import type { RequestResult } from "@/shared/api";
+import { Alert, AlertDescription } from "@/shared/ui/alert";
+import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 import type { IpifyResponse } from "../model/lookup-result";
 import { useIpTracker } from "../model/use-ip-tracker";
 import { SearchForm } from "./SearchForm";
 
 const LABELS = ["IP Address", "Location", "Timezone", "ISP"] as const;
+const INITIAL_ERROR =
+  "Something went wrong while looking up your IP address. Please try again.";
+const RATE_LIMIT_ERROR = "Too many requests. Please try again in a moment.";
 
 export const IpAddressTracker = ({
   initialLookup,
@@ -37,6 +42,22 @@ export const IpAddressTracker = ({
                 </div>
               ))}
             </dl>
+          ) : state.card.kind === "failure" ? (
+            <Alert
+              variant="destructive"
+              className="flex flex-col items-center gap-3 border-0 bg-transparent p-0 text-center"
+            >
+              <AlertDescription>
+                {state.card.rateLimited ? RATE_LIMIT_ERROR : INITIAL_ERROR}
+              </AlertDescription>
+              <Button
+                type="button"
+                className="bg-primary text-base text-primary-foreground hover:bg-(--primary-hover) focus-visible:ring-(--ring-on-card)"
+                onClick={() => dispatch({ type: "retried" })}
+              >
+                Try again
+              </Button>
+            </Alert>
           ) : (
             <p className="text-center text-muted-foreground">
               Looking up your IP address…
