@@ -1,7 +1,7 @@
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadInitialLookup } from "../api/lookup";
 import type { IpifyResponse } from "../model/lookup-result";
 import { setupTestServer } from "@/shared/test";
@@ -127,6 +127,29 @@ const expectFormatErrorOnly = () => {
   ).not.toBeInTheDocument();
 };
 
+const getResultValues = () =>
+  screen.getAllByRole("definition").map((value) => value.textContent);
+
+const initialValues = [
+  "8.8.8.8",
+  "Mountain View, California 94043",
+  "UTC -07:00",
+  "Google LLC",
+];
+const searchValues = [
+  "1.1.1.1",
+  "Brooklyn, New York 10001",
+  "UTC -05:00",
+  "SpaceX Starlink",
+];
+
+const releaseLookup = async (gate: Gate) => {
+  await act(async () => {
+    gate.release();
+    await Promise.all(pendingResponses);
+  });
+};
+
 describe("IP 주소 추적기 검색 중 형식 오류 알림", () => {
   it("검색 중 형식 오류를 제출하면 기존 상태 알림을 비우고 폼 오류로만 알린다", async () => {
     const held = holdLookup();
@@ -145,5 +168,132 @@ describe("IP 주소 추적기 검색 중 형식 오류 알림", () => {
     expectFormatErrorOnly();
     expect(screen.getByRole("status")).toBe(status);
     expect(status).toBeEmptyDOMElement();
+  });
+});
+
+describe("IP 주소 추적기 검색 요청 대체 경합", () => {
+  it.each(["성공", "실패"] as const)(
+    "새 검색이 이전 요청을 취소하고 늦은 %s 뒤에도 마지막 검색 결과만 보여준다",
+    async (outcome) => {
+      const held = holdLookup();
+      const respond = vi.fn(() =>
+        outcome === "성공"
+          ? HttpResponse.json(searchBody)
+          : new HttpResponse(null, { status: 400 }),
+      );
+      const { searches } = useSearchReplies([
+        { wait: held.promise, respond },
+        { respond: () => HttpResponse.json({ ...initialBody, ip: "9.9.9.9" }) },
+      ]);
+      const user = await renderTracker();
+
+      await submitSearch(user, "1.1.1.1");
+      await waitFor(() => expect(searches).toHaveLength(1));
+      expect(searches[0]!.signal.aborted).toBe(false);
+      expect(getSearchButton()).toHaveAttribute("aria-busy", "true");
+      expect(getSearchButton()).toBeEnabled();
+      expect(getResultValues()).toEqual(initialValues);
+
+      await submitSearch(user, "9.9.9.9");
+
+      await waitFor(() => expect(searches).toHaveLength(2));
+      expect(searches[0]!.signal.aborted).toBe(true);
+      expect(new URL(searches[1]!.url).searchParams.get("ipAddress")).toBe(
+        "9.9.9.9",
+      );
+      const latestValues = [
+        "9.9.9.9",
+        "Mountain View, California 94043",
+        "UTC -07:00",
+        "Google LLC",
+      ];
+      await waitFor(() => expect(getResultValues()).toEqual(latestValues));
+      expect(respond).not.toHaveBeenCalled();
+
+      await releaseLookup(held);
+
+      expect(respond).toHaveBeenCalledOnce();
+      expect(getResultValues()).toEqual(latestValues);
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+      expect(getSearchInput()).toHaveValue("9.9.9.9");
+      expect(getSearchButton()).not.toHaveAttribute("aria-busy");
+      expect(getLoadingIcon(getSearchButton())).not.toBeInTheDocument();
+      expect(getArrowIcon(getSearchButton())).toBeVisible();
+      expect(searches).toHaveLength(2);
+    },
+  );
+
+  it.each([
+    { name: "빈 값", input: "", outcome: "성공" },
+    { name: "빈 값", input: "", outcome: "실패" },
+    { name: "잘못된 값", input: "not a domain", outcome: "성공" },
+    { name: "잘못된 값", input: "not a domain", outcome: "실패" },
+  ])(
+    "검색 중 $name 제출이 요청을 취소하고 늦은 $outcome 뒤에도 이전 카드와 형식 오류만 유지한다",
+    async ({ input, outcome }) => {
+      const held = holdLookup();
+      const respond = vi.fn(() =>
+        outcome === "성공"
+          ? HttpResponse.json(searchBody)
+          : new HttpResponse(null, { status: 400 }),
+      );
+      const { searches } = useSearchReplies([{ wait: held.promise, respond }]);
+      const user = await renderTracker();
+
+      await submitSearch(user, "1.1.1.1");
+      await waitFor(() => expect(searches).toHaveLength(1));
+      expect(searches[0]!.signal.aborted).toBe(false);
+      expect(getSearchButton()).toHaveAttribute("aria-busy", "true");
+      expect(getLoadingIcon(getSearchButton())).toBeVisible();
+
+      await submitSearch(user, input);
+
+      expect(searches[0]!.signal.aborted).toBe(true);
+      expectFormatErrorOnly();
+      expect(getResultValues()).toEqual(initialValues);
+      expect(respond).not.toHaveBeenCalled();
+
+      await releaseLookup(held);
+
+      expect(respond).toHaveBeenCalledOnce();
+      expectFormatErrorOnly();
+      expect(getResultValues()).toEqual(initialValues);
+      expect(getSearchInput()).toHaveValue(input);
+      expect(searches).toHaveLength(1);
+    },
+  );
+
+  it("두 번째 조회 성공 뒤 세 번째 검색 중 형식 오류를 제출하면 직전 성공 카드를 유지한다", async () => {
+    const held = holdLookup();
+    const respond = vi.fn(() =>
+      HttpResponse.json({ ...initialBody, ip: "9.9.9.9" }),
+    );
+    const { searches } = useSearchReplies([
+      { respond: () => HttpResponse.json(searchBody) },
+      { wait: held.promise, respond },
+    ]);
+    const user = await renderTracker();
+
+    await submitSearch(user, "1.1.1.1");
+    await waitFor(() => expect(getResultValues()).toEqual(searchValues));
+    await submitSearch(user, "9.9.9.9");
+    await waitFor(() => expect(searches).toHaveLength(2));
+    expect(searches[1]!.signal.aborted).toBe(false);
+    expect(getSearchButton()).toHaveAttribute("aria-busy", "true");
+    expect(getResultValues()).toEqual(searchValues);
+
+    await submitSearch(user, "not a domain");
+
+    expect(searches[1]!.signal.aborted).toBe(true);
+    expectFormatErrorOnly();
+    expect(getResultValues()).toEqual(searchValues);
+    expect(respond).not.toHaveBeenCalled();
+
+    await releaseLookup(held);
+
+    expect(respond).toHaveBeenCalledOnce();
+    expectFormatErrorOnly();
+    expect(getResultValues()).toEqual(searchValues);
+    expect(searches).toHaveLength(2);
   });
 });
