@@ -69,7 +69,7 @@ docker compose up
 `npm run test:e2e`를 처음 실행하기 전에 브라우저를 설치한다.
 
 ```bash
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 ```
 
 ### 스크립트
