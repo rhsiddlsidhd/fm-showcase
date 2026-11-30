@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
-import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import type { IpTrackerEvent, IpTrackerState } from "../model/ip-tracker-state";
+import { SearchButton } from "./SearchButton";
 
 const FORMAT_ERROR = "Enter a valid IPv4 address, IPv6 address, or domain.";
 const LOOKUP_ERROR =
@@ -49,14 +49,7 @@ export const SearchForm = ({
           onChange={(event) => setInput(event.target.value)}
           className="h-[58px] rounded-l-(--radius) rounded-r-none border-0 bg-background px-6 text-base text-foreground shadow-none placeholder:text-muted-foreground aria-invalid:ring-destructive md:text-base"
         />
-        <Button
-          type="submit"
-          aria-label="Search"
-          aria-busy={state.pending?.kind === "search" || undefined}
-          className="h-[58px] w-[58px] shrink-0 rounded-l-none rounded-r-(--radius) bg-primary p-0 text-base text-primary-foreground hover:bg-(--primary-hover) focus-visible:ring-(--ring-on-card)"
-        >
-          Search
-        </Button>
+        <SearchButton pending={state.pending?.kind === "search"} />
       </div>
       {errorText && (
         <Alert
