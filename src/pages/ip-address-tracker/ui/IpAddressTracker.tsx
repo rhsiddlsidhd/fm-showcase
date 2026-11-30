@@ -13,7 +13,7 @@ export const IpAddressTracker = ({
 }: {
   initialLookup: Promise<RequestResult<IpifyResponse>> | undefined;
 }) => {
-  const { state, announcement } = useIpTracker(initialLookup);
+  const { state, dispatch, announcement } = useIpTracker(initialLookup);
   const [input, setInput] = useState("");
   const result = state.card.kind === "result" ? state.card.result : null;
 
@@ -26,7 +26,10 @@ export const IpAddressTracker = ({
         <form
           role="search"
           className="flex w-full max-w-[555px]"
-          onSubmit={(event) => event.preventDefault()}
+          onSubmit={(event) => {
+            event.preventDefault();
+            dispatch({ type: "submitted", input });
+          }}
         >
           <Input
             aria-label="IP address or domain"
