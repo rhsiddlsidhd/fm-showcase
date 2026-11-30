@@ -10,7 +10,11 @@ export type RequestResult<T> =
 export const REQUEST_TIMEOUT_MS = 5000;
 const RETRY_DELAY_MS = 500;
 
-type Options = { timeoutMs?: number; retryDelayMs?: number };
+type Options = {
+  timeoutMs?: number;
+  retryDelayMs?: number;
+  noRetryStatuses?: number[];
+};
 
 // 한 번의 시도 결과. retry는 다시 시도할 수 있는 일시적 실패다.
 type Attempt<T> = RequestResult<T> | { ok: false; failure: "retry" };
@@ -20,6 +24,7 @@ async function attempt<T>(
   url: string | URL,
   signal: AbortSignal | undefined,
   timeoutMs: number,
+  noRetryStatuses: number[],
 ): Promise<Attempt<T>> {
   const controller = new AbortController();
   let timedOut = false;
@@ -32,7 +37,11 @@ async function attempt<T>(
   try {
     const response = await fetch(url, { signal: controller.signal });
     if (response.status === 429) return { ok: false, failure: "rateLimited" };
-    if (response.status >= 500) return { ok: false, failure: "retry" };
+    if (response.status >= 500) {
+      return noRetryStatuses.includes(response.status)
+        ? { ok: false, failure: "transient" }
+        : { ok: false, failure: "retry" };
+    }
     if (!response.ok) return { ok: false, failure: "request" };
     try {
       // 응답 형태는 각 API의 계약을 믿는다. 런타임 검증은 하지 않는다.
@@ -74,14 +83,15 @@ export async function requestJson<T>(
   {
     timeoutMs = REQUEST_TIMEOUT_MS,
     retryDelayMs = RETRY_DELAY_MS,
+    noRetryStatuses = [],
   }: Options = {},
 ): Promise<RequestResult<T>> {
-  const first = await attempt<T>(url, signal, timeoutMs);
+  const first = await attempt<T>(url, signal, timeoutMs, noRetryStatuses);
   if (first.ok || first.failure !== "retry") return first;
   if (!(await wait(retryDelayMs, signal))) {
     return { ok: false, failure: "aborted" };
   }
-  const second = await attempt<T>(url, signal, timeoutMs);
+  const second = await attempt<T>(url, signal, timeoutMs, noRetryStatuses);
   if (second.ok || second.failure !== "retry") return second;
   return { ok: false, failure: "transient" };
 }
