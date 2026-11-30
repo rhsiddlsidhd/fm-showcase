@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it } from "vitest";
@@ -7,7 +7,7 @@ import geocodingBerlin from "../api/fixtures/geocoding-berlin.json";
 import geocodingNoResults from "../api/fixtures/geocoding-no-results.json";
 import geocodingSingapore from "../api/fixtures/geocoding-singapore.json";
 import { setupTestServer } from "@/shared/test";
-import { WeatherAppPage } from "../index";
+import { renderWeatherApp } from "./render-weather-app.test-helper";
 
 const server = setupTestServer();
 
@@ -67,7 +67,7 @@ const stubOpenMeteo = () => {
 // 최초 진입 Berlin 날씨가 표시될 때까지 기다린 뒤 조작을 시작한다.
 const renderApp = async () => {
   const user = userEvent.setup();
-  render(<WeatherAppPage />);
+  renderWeatherApp();
   await screen.findByText("Berlin, Germany");
   return user;
 };
