@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from "motion/react";
+import { useReducedMotion } from "motion/react";
+import * as m from "motion/react-m";
 import { useEffect, useId, useRef, useState } from "react";
 import type { Place } from "../api/geocoding";
 import { candidateLabel } from "../model/place";
@@ -89,6 +90,8 @@ export const SearchBox = ({ retry, searching, onEvent, onSelect }: Props) => {
         <img
           src={ICON_SEARCH}
           alt=""
+          width={21}
+          height={21}
           className="pointer-events-none absolute top-1/2 left-6 -translate-y-1/2"
         />
         <input
@@ -108,7 +111,7 @@ export const SearchBox = ({ retry, searching, onEvent, onSelect }: Props) => {
           onKeyDown={handleKeyDown}
         />
         {open && (
-          <motion.ul
+          <m.ul
             key="candidates"
             id={listId}
             role="listbox"
@@ -137,11 +140,11 @@ export const SearchBox = ({ retry, searching, onEvent, onSelect }: Props) => {
                 {candidateLabel(place)}
               </li>
             ))}
-          </motion.ul>
+          </m.ul>
         )}
         {searching && (
           <p className="absolute inset-x-0 top-full z-10 mt-2.5 flex items-center gap-2.5 rounded-xl border border-border bg-popover px-4 py-3 text-popover-foreground shadow-lg">
-            <motion.img
+            <m.img
               src={ICON_LOADING}
               alt=""
               animate={{ rotate: 360 }}

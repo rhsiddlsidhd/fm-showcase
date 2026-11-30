@@ -1,4 +1,5 @@
 import { createBrowserRouter, type RouteObject } from "react-router";
+import { weatherAppLoader } from "@/pages/weather-app/@x/app";
 
 // 페이지는 라우트에 들어갈 때 불러온다. 페이지마다 따로 청크가 나뉘어,
 // 한 라우트가 처음 받는 JS에 다른 페이지의 코드가 섞이지 않는다.
@@ -17,6 +18,8 @@ export const routes: RouteObject[] = [
   },
   {
     path: "/weather-app",
+    // 로더는 진입 코드에 있어, 페이지 청크를 받는 동안 첫 날씨 요청을 함께 진행한다.
+    loader: weatherAppLoader,
     lazy: async () => ({
       Component: (await import("@/pages/weather-app")).WeatherAppPage,
     }),

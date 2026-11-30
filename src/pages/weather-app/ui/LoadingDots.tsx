@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import { LOADING_DOT } from "./motion";
 
 const DOTS = [0, 1, 2];
@@ -7,7 +7,7 @@ export const LoadingDots = () => {
   return (
     <div className="flex gap-2">
       {DOTS.map((dot) => (
-        <motion.span
+        <m.span
           key={dot}
           data-testid="loading-dot"
           className="size-2.5 rounded-full bg-foreground"

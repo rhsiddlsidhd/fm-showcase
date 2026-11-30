@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from "motion/react";
+import { useReducedMotion } from "motion/react";
+import * as m from "motion/react-m";
 import { UNIT_FADE } from "./motion";
 
 // 단위가 바뀌어 숫자가 교체될 때 짧게 페이드한다. 움직임 줄이기에서는 교체만 한다.
@@ -12,7 +13,7 @@ export const UnitValue = ({
   const reduceMotion = useReducedMotion();
   if (reduceMotion) return <span className={className}>{value}</span>;
   return (
-    <motion.span
+    <m.span
       key={value}
       className={className}
       initial={{ opacity: 0 }}
@@ -20,6 +21,6 @@ export const UnitValue = ({
       transition={UNIT_FADE.transition}
     >
       {value}
-    </motion.span>
+    </m.span>
   );
 };
