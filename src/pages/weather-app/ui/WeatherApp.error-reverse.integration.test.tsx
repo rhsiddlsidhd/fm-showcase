@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse, type JsonBodyType } from "msw";
 import { afterEach, describe, expect, it } from "vitest";
@@ -6,7 +6,7 @@ import forecastBerlin1d from "../api/fixtures/forecast-berlin-1d.json";
 import geocodingBerlin from "../api/fixtures/geocoding-berlin.json";
 import geocodingNoResults from "../api/fixtures/geocoding-no-results.json";
 import { setupTestServer } from "@/shared/test";
-import { renderWeatherApp } from "./render-weather-app.test-helper";
+import { WeatherApp } from "./WeatherApp";
 
 const server = setupTestServer();
 
@@ -125,7 +125,7 @@ const failSearchWhileLoadingWeather = async (retryForecast: Reply[] = []) => {
     geocoding: [reply("http400")],
   });
   const user = userEvent.setup();
-  renderWeatherApp();
+  render(<WeatherApp initialForecast={undefined} />);
   await waitFor(() => expect(stub.forecastRequests).toHaveLength(1));
   await user.type(screen.getByRole("combobox"), "Berlin{Enter}");
 
@@ -183,7 +183,7 @@ describe("검색 오류 화면 중 처음 날씨 요청 실패", () => {
       geocoding: [reply("http400")],
     });
     const user = userEvent.setup();
-    renderWeatherApp();
+    render(<WeatherApp initialForecast={undefined} />);
     await waitFor(() => expect(stub.forecastRequests).toHaveLength(1));
     await user.type(screen.getByRole("combobox"), "Berlin{Enter}");
     await findErrorTitle();

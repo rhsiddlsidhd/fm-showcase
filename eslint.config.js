@@ -471,12 +471,15 @@ export default defineConfig(
       "no-restricted-syntax": [
         "error",
         {
-          selector: "CallExpression[callee.name=/^use[A-Z]/]",
-          message: "Move hooks into a ui/ component; the page only arranges.",
+          selector: "CallExpression[callee.name=/^use(?!LoaderData$)[A-Z]/]",
+          message:
+            "Move hooks other than useLoaderData into a ui/ component; the page only arranges.",
         },
         {
-          selector: "CallExpression[callee.property.name=/^use[A-Z]/]",
-          message: "Move hooks into a ui/ component; the page only arranges.",
+          selector:
+            "CallExpression[callee.property.name=/^use(?!LoaderData$)[A-Z]/]",
+          message:
+            "Move hooks other than useLoaderData into a ui/ component; the page only arranges.",
         },
         {
           selector: "JSXAttribute[name.name=/^on[A-Z]/]",

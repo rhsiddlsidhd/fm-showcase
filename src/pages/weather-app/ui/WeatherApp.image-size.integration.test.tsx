@@ -1,9 +1,9 @@
-import { screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import forecastBerlin7d from "../api/fixtures/forecast-berlin-7d.json";
 import { setupTestServer } from "@/shared/test";
-import { renderWeatherApp } from "./render-weather-app.test-helper";
+import { WeatherApp } from "./WeatherApp";
 
 // 크기가 정해지지 않은 이미지는 로드되면서 자리가 커져 아래 내용을 민다(CLS).
 // 성능 측정에서 머리글의 아이콘이 로드되며 화면 전체가 밀린 것을 확인했다.
@@ -31,7 +31,7 @@ describe("이미지 크기", () => {
     server.use(
       http.get(FORECAST_URL, () => HttpResponse.json(forecastBerlin7d)),
     );
-    renderWeatherApp();
+    render(<WeatherApp initialForecast={undefined} />);
     await screen.findByText("Berlin, Germany");
 
     expectEveryImageSized();
@@ -43,7 +43,7 @@ describe("이미지 크기", () => {
         HttpResponse.json({ error: true }, { status: 400 }),
       ),
     );
-    renderWeatherApp();
+    render(<WeatherApp initialForecast={undefined} />);
     await screen.findByRole("button", { name: "Retry" });
 
     expectEveryImageSized();

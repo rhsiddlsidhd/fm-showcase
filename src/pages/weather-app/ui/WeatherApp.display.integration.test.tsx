@@ -1,10 +1,10 @@
-import { screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import forecastBerlin1d from "../api/fixtures/forecast-berlin-1d.json";
 import forecastBerlin7d from "../api/fixtures/forecast-berlin-7d.json";
 import { setupTestServer } from "@/shared/test";
-import { renderWeatherApp } from "./render-weather-app.test-helper";
+import { WeatherApp } from "./WeatherApp";
 
 const server = setupTestServer();
 
@@ -60,7 +60,7 @@ const withHourlyCode = (time: string, code: number): ForecastBody => {
   };
 };
 
-const renderApp = () => renderWeatherApp();
+const renderApp = () => render(<WeatherApp initialForecast={undefined} />);
 
 const waitForBerlinWeather = () => screen.findByText("Berlin, Germany");
 
