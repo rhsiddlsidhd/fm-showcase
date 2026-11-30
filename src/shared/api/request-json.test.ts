@@ -126,4 +126,16 @@ describe("requestJson", () => {
 
     expect(await pending).toEqual({ ok: false, failure: "aborted" });
   });
+
+  it("503을 재시도에서 제외하면 다시 요청하지 않고 일시적 실패를 돌려준다", async () => {
+    const calls = stub(status(503), ok);
+
+    const result = await requestJson(URL_UNDER_TEST, undefined, {
+      ...fast,
+      noRetryStatuses: [503],
+    });
+
+    expect(result).toEqual({ ok: false, failure: "transient" });
+    expect(calls.count).toBe(1);
+  });
 });
