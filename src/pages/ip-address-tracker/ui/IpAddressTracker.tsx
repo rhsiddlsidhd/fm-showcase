@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import type { RequestResult } from "@/shared/api";
 import { MotionConfig } from "motion/react";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
@@ -18,6 +19,7 @@ export const IpAddressTracker = ({
   initialLookup: Promise<RequestResult<IpifyResponse>> | undefined;
 }) => {
   const { state, dispatch, announcement } = useIpTracker(initialLookup);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const result = state.card.kind === "result" ? state.card.result : null;
 
   return (
@@ -27,7 +29,11 @@ export const IpAddressTracker = ({
           <h1 className="font-heading text-4xl font-medium">
             IP Address Tracker
           </h1>
-          <SearchForm state={state} dispatch={dispatch} />
+          <SearchForm
+            state={state}
+            dispatch={dispatch}
+            inputRef={searchInputRef}
+          />
           <Card className="w-full max-w-6xl rounded-(--radius) border-0 bg-card p-6 text-card-foreground shadow-(--card-shadow)">
             {result ? (
               <dl className="grid gap-6 md:grid-cols-4">
@@ -58,7 +64,10 @@ export const IpAddressTracker = ({
                 <Button
                   type="button"
                   className="bg-primary text-base text-primary-foreground hover:bg-(--primary-hover) focus-visible:ring-(--ring-on-card)"
-                  onClick={() => dispatch({ type: "retried" })}
+                  onClick={() => {
+                    searchInputRef.current?.focus();
+                    dispatch({ type: "retried" });
+                  }}
                 >
                   Try again
                 </Button>

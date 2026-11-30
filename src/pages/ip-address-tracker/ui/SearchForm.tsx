@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type RefObject } from "react";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
 import { Input } from "@/shared/ui/input";
 import type { IpTrackerEvent, IpTrackerState } from "../model/ip-tracker-state";
@@ -13,9 +13,11 @@ const FORM_ERROR_ID = "ip-address-tracker-form-error";
 export const SearchForm = ({
   state,
   dispatch,
+  inputRef,
 }: {
   state: IpTrackerState;
   dispatch: (event: IpTrackerEvent) => void;
+  inputRef: RefObject<HTMLInputElement | null>;
 }) => {
   const [input, setInput] = useState("");
   const errorText =
@@ -39,6 +41,7 @@ export const SearchForm = ({
     >
       <div className="flex w-full">
         <Input
+          ref={inputRef}
           aria-label="IP address or domain"
           aria-invalid={isInvalid || undefined}
           aria-describedby={isInvalid ? FORM_ERROR_ID : undefined}
