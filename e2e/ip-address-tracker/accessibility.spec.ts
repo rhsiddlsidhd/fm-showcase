@@ -28,6 +28,39 @@ async function openResult(page: Page) {
   ).toBeVisible();
 }
 
+async function focusMapWithKeyboard(page: Page) {
+  const map = page.getByRole("region", { name: "Map", exact: true });
+  await expect(map).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(input(page)).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(searchButton(page)).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(map).toBeFocused();
+  return map;
+}
+
+async function expectLoadedMapTiles(map: Locator, zoom: number) {
+  await expect
+    .poll(() =>
+      map
+        .locator("img.leaflet-tile")
+        .evaluateAll(
+          (images, expectedZoom) =>
+            images.length > 0 &&
+            images.every(
+              (image) =>
+                image instanceof HTMLImageElement &&
+                image.complete &&
+                image.naturalWidth > 0 &&
+                new URL(image.src).pathname.startsWith(`/${expectedZoom}/`),
+            ),
+          zoom,
+        ),
+    )
+    .toBe(true);
+}
+
 // 색 기대값은 설계 theme.css의 --ring(흰색)이다.
 // outline 또는 box-shadow의 보이는 층을 재고 포커스 없을 때와의 차이도 확인한다.
 // 엔진마다 다른 rgb()/color() 표기는 canvas로 RGBA로 정규화한다.
@@ -127,6 +160,69 @@ test("첫 화면에서 Tab을 누르면 입력란 다음 검색 버튼으로 이
   await expect(input(page)).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(searchButton(page)).toBeFocused();
+});
+
+test("지도에 Tab으로 포커스하고 오른쪽 화살표를 누르면 지도 위치가 이동한다", async ({
+  page,
+}) => {
+  await openResult(page);
+  const map = await focusMapWithKeyboard(page);
+  await expectLoadedMapTiles(map, 13);
+  const marker = map.getByRole("img", { name: "Location of the IP address" });
+  await expect(marker).toBeVisible();
+  const before = await marker.boundingBox();
+  expect(before, "이동 전 위치 표식이 실제 지도에 배치돼 있다").not.toBeNull();
+
+  await page.keyboard.press("ArrowRight");
+
+  // 고정된 지리 좌표의 표식이 왼쪽으로 움직이면 지도 시점은 오른쪽으로 이동했다.
+  await expect
+    .poll(async () => (await marker.boundingBox())!.x)
+    .toBeLessThan(before!.x);
+  await expect(map).toBeFocused();
+});
+
+test("지도에 Tab으로 포커스하고 +를 누르면 더 확대된 지도 타일이 로드된다", async ({
+  page,
+}) => {
+  await openResult(page);
+  const map = await focusMapWithKeyboard(page);
+  await expectLoadedMapTiles(map, 13);
+
+  const zoomedTile = page.waitForRequest((request) => {
+    const url = new URL(request.url());
+    return (
+      url.hostname === "tile.openstreetmap.org" &&
+      url.pathname.startsWith("/14/")
+    );
+  });
+  await page.keyboard.press("+");
+  await zoomedTile;
+
+  await expectLoadedMapTiles(map, 14);
+  await expect(map).toBeFocused();
+});
+
+test("지도에서 Tab으로 이동하면 OpenStreetMap 출처 링크에 도달한다", async ({
+  page,
+}) => {
+  await openResult(page);
+  const map = await focusMapWithKeyboard(page);
+  const attribution = map.getByRole("link", {
+    name: "OpenStreetMap contributors",
+    exact: true,
+  });
+  await expect(attribution).toBeVisible();
+
+  // Leaflet의 다른 출처 링크가 먼저 올 수 있으므로 바로 다음 순서를 강제하지 않는다.
+  for (let step = 0; step < 10; step++) {
+    await page.keyboard.press("Tab");
+    if (await attribution.evaluate((link) => link === document.activeElement)) {
+      break;
+    }
+  }
+
+  await expect(attribution).toBeFocused();
 });
 
 for (const { name, target, steps } of [
