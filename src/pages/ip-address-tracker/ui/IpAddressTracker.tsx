@@ -51,8 +51,8 @@ export const IpAddressTracker = ({
         ref={layoutRef}
         className="theme-ip-address-tracker min-h-dvh bg-background font-sans text-base text-foreground"
       >
-        <section className="relative z-10 flex h-[300px] flex-col items-center gap-6 bg-(--hero-surface) px-6 py-8 text-(--hero-foreground) md:h-[280px]">
-          <h1 className="font-heading text-4xl font-medium">
+        <section className="relative z-10 flex h-[300px] flex-col items-center gap-6 bg-(--hero-surface) bg-[url('/ip-address-tracker/images/pattern-bg-mobile.png')] bg-cover bg-center px-6 py-8 text-(--hero-foreground) md:h-[280px] md:bg-[url('/ip-address-tracker/images/pattern-bg-desktop.png')]">
+          <h1 className="font-heading text-2xl font-medium lg:text-4xl">
             IP Address Tracker
           </h1>
           <SearchForm
@@ -60,15 +60,18 @@ export const IpAddressTracker = ({
             dispatch={dispatch}
             inputRef={searchInputRef}
           />
-          <Card className="w-full max-w-6xl rounded-(--radius) border-0 bg-card p-6 text-card-foreground shadow-(--card-shadow)">
+          <Card className="mt-0 w-full max-w-[1110px] rounded-(--radius) border-0 bg-card p-6 text-card-foreground shadow-(--card-shadow) lg:mt-6 lg:p-8">
             {result ? (
-              <dl className="grid gap-6 md:grid-cols-4">
+              <dl className="grid gap-5 text-center lg:grid-cols-4 lg:gap-0 lg:text-left">
                 {LABELS.map((label, index) => (
-                  <div key={label} className="min-w-0">
-                    <dt className="text-sm font-bold tracking-widest text-muted-foreground">
+                  <div
+                    key={label}
+                    className="min-w-0 lg:border-l lg:border-border lg:pl-8 first:lg:border-l-0 first:lg:pl-0"
+                  >
+                    <dt className="text-xs font-bold tracking-widest text-muted-foreground lg:text-sm">
                       {label}
                     </dt>
-                    <dd className="mt-2 text-xl font-medium break-words">
+                    <dd className="mt-2 text-xl font-medium break-words lg:text-3xl">
                       {[
                         result.ip,
                         result.location,
