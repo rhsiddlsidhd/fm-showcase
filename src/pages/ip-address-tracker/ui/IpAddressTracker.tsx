@@ -7,6 +7,7 @@ import { Card } from "@/shared/ui/card";
 import type { IpifyResponse } from "../model/lookup-result";
 import { useIpTracker } from "../model/use-ip-tracker";
 import { SearchForm } from "./SearchForm";
+import { TrackerMap } from "./TrackerMap";
 
 const LABELS = ["IP Address", "Location", "Timezone", "ISP"] as const;
 const INITIAL_ERROR =
@@ -79,11 +80,7 @@ export const IpAddressTracker = ({
             )}
           </Card>
         </section>
-        <div
-          role="region"
-          aria-label="Map"
-          className="min-h-[360px] bg-muted"
-        />
+        <TrackerMap coordinates={result?.coordinates ?? null} />
         <p role="status" className="sr-only">
           {announcement}
         </p>
