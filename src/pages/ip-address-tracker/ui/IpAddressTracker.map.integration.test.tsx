@@ -183,6 +183,28 @@ describe("IP 주소 추적기 지도", () => {
     expectAttribution();
   });
 
+  it("첫 조회가 실패하면 지도에 위치 표식이 없다", async () => {
+    server.use(
+      http.get(LOOKUP_URL, () => new HttpResponse(null, { status: 400 })),
+    );
+    renderTracker();
+
+    await screen.findByText(INITIAL_ERROR);
+
+    expectNoMarker();
+  });
+
+  it("좌표 없는 첫 조회 결과는 카드 항목 넷을 표시하고 지도에 위치 표식이 없다", async () => {
+    server.use(
+      http.get(LOOKUP_URL, () => HttpResponse.json(noCoordinatesBody)),
+    );
+    renderTracker();
+
+    await expectNoCoordinatesResult();
+
+    expectNoMarker();
+  });
+
   it("좌표 있는 결과 뒤 좌표 없는 결과가 오면 카드를 바꾸고 이전 위치 표식을 지운다", async () => {
     const user = userEvent.setup();
     server.use(
