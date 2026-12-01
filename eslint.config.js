@@ -360,6 +360,25 @@ export default defineConfig(
     },
   },
   {
+    files: ["src/pages/ip-address-tracker/index.tsx"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            sharedModuleImport,
+            {
+              regex: `^(?!@fontsource(-variable)?/)(?!\\./ui/theme\\.css$)(?!leaflet/dist/leaflet\\.css$).*${cssSpecifier}`,
+              message:
+                "A slice imports only ./ui/theme.css and @fontsource CSS.",
+            },
+            crossImportPublicApi,
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ["src/{pages,widgets,features,entities}/**/*.{ts,tsx}"],
     ignores: ["src/**/*.test.{ts,tsx}"],
     rules: { "no-restricted-syntax": ["error", ...styleOutsideUtilities] },

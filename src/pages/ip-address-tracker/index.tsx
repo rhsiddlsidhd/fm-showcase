@@ -1,4 +1,5 @@
 import "@fontsource-variable/rubik";
+import "leaflet/dist/leaflet.css";
 import "./ui/theme.css";
 import { useLoaderData } from "react-router";
 import type { IpifyResponse } from "./model/lookup-result";
