@@ -194,3 +194,210 @@ test("폭 1440에서는 가로 스크롤 없이 너비 1110px의 네 열 카드�
   await expectFourColumns(page);
   await expect(heading(page)).toHaveCSS("font-size", "32px");
 });
+
+test("검색 버튼에 포인터를 올리면 배경색이 바뀌고 치우면 원래 색으로 돌아온다", async ({
+  page,
+}) => {
+  await openResult(page);
+  const button = page.getByRole("button", { name: "Search", exact: true });
+  await expect(button).toBeVisible();
+  await expect(button).toHaveCSS("background-color", "rgb(0, 0, 0)");
+
+  await button.hover();
+
+  await expect(button).toHaveCSS("background-color", "rgb(64, 64, 64)");
+
+  await heading(page).hover();
+
+  await expect(button).toHaveCSS("background-color", "rgb(0, 0, 0)");
+});
+
+test("첫 조회 실패의 다시 시도 버튼에 포인터를 올리면 배경색이 바뀐다", async ({
+  page,
+}) => {
+  await page.route("**/api/ip-geolocation*", (route) =>
+    route.fulfill({ status: 503 }),
+  );
+  await page.goto("/ip-address-tracker");
+  await expect(
+    page
+      .getByRole("alert")
+      .getByText(
+        "Something went wrong while looking up your IP address. Please try again.",
+        { exact: true },
+      ),
+  ).toBeVisible();
+  const button = page.getByRole("button", { name: "Try again", exact: true });
+  await expect(button).toBeVisible();
+  await expect(button).toHaveCSS("background-color", "rgb(0, 0, 0)");
+
+  await button.hover();
+
+  await expect(button).toHaveCSS("background-color", "rgb(64, 64, 64)");
+});
+
+test("폭 1024에서 긴 위치 값이 열 안에서 줄바꿈하고 다른 열로 넘치지 않는다", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await page.route("**/api/ip-geolocation*", (route) =>
+    route.fulfill({
+      json: {
+        ...initialBody,
+        location: {
+          ...initialBody.location,
+          city: "Brooklyn",
+          region: "New York",
+          postalCode: "10001",
+        },
+      },
+    }),
+  );
+  await openResult(page);
+  await expectFourColumns(page);
+  const location = resultCard(page)
+    .getByRole("definition")
+    .filter({ hasText: "Brooklyn, New York 10001" });
+  await expect(location).toBeVisible();
+  const lines = await location.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    return Array.from(range.getClientRects(), (rect) => ({
+      x: rect.x,
+      right: rect.right,
+      y: rect.y,
+    }));
+  });
+  expect(new Set(lines.map((line) => line.y)).size).toBeGreaterThan(1);
+  const bounds = await box(location);
+  for (const line of lines) {
+    expect(line.x).toBeGreaterThanOrEqual(bounds.x - 1);
+    expect(line.right).toBeLessThanOrEqual(bounds.x + bounds.width + 1);
+  }
+  await expectNoHorizontalScroll(page);
+});
+
+async function expectLoadedTiles(page: Page) {
+  await expect
+    .poll(() =>
+      page
+        .getByRole("region", { name: "Map", exact: true })
+        .locator("img.leaflet-tile")
+        .evaluateAll(
+          (images) =>
+            images.length > 0 &&
+            images.every(
+              (image) =>
+                image instanceof HTMLImageElement &&
+                image.complete &&
+                image.naturalWidth > 0,
+            ),
+        ),
+    )
+    .toBe(true);
+}
+
+for (const viewport of [
+  { width: 375, height: 667 },
+  { width: 768, height: 800 },
+  { width: 1024, height: 800 },
+  { width: 1440, height: 800 },
+]) {
+  test(`폭 ${viewport.width}에서 카드가 지도 위층에 겹치고 지도 타일이 보인다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await openResult(page);
+    const card = resultCard(page);
+    const map = page.getByRole("region", { name: "Map", exact: true });
+    await expect(card).toBeVisible();
+    await expect(map).toBeVisible();
+    await expectLoadedTiles(page);
+    const [cardBox, mapBox, heroBox] = await Promise.all([
+      box(card),
+      box(map),
+      box(hero(page)),
+    ]);
+    expect(mapBox.height).toBeGreaterThan(0);
+    expect(Math.abs(mapBox.y - heroBox.y - heroBox.height)).toBeLessThanOrEqual(
+      1,
+    );
+    const overlapTop = Math.max(cardBox.y, mapBox.y);
+    const overlapBottom = Math.min(
+      cardBox.y + cardBox.height,
+      mapBox.y + mapBox.height,
+    );
+    expect(overlapBottom).toBeGreaterThan(overlapTop);
+    const overlapPoint = {
+      x: cardBox.x + cardBox.width / 2,
+      y: (overlapTop + overlapBottom) / 2,
+    };
+    expect(
+      await card.evaluate((element, point) => {
+        const target = document.elementFromPoint(point.x, point.y);
+        return target !== null && element.contains(target);
+      }, overlapPoint),
+    ).toBe(true);
+
+    const visibleTop = Math.max(mapBox.y, cardBox.y + cardBox.height);
+    const visibleBottom = Math.min(mapBox.y + mapBox.height, viewport.height);
+    expect(visibleBottom).toBeGreaterThan(visibleTop);
+    const mapPoint = {
+      x: mapBox.x + mapBox.width / 2,
+      y: (visibleTop + visibleBottom) / 2,
+    };
+    expect(
+      await map.evaluate((element, point) => {
+        const target = document.elementFromPoint(point.x, point.y);
+        const tileCoversPoint = Array.from(
+          element.querySelectorAll<HTMLImageElement>("img.leaflet-tile"),
+        ).some((image) => {
+          const rect = image.getBoundingClientRect();
+          return (
+            image.complete &&
+            image.naturalWidth > 0 &&
+            getComputedStyle(image).opacity !== "0" &&
+            rect.left <= point.x &&
+            rect.right >= point.x &&
+            rect.top <= point.y &&
+            rect.bottom >= point.y
+          );
+        });
+        return target !== null && element.contains(target) && tileCoversPoint;
+      }, mapPoint),
+    ).toBe(true);
+  });
+
+  test(`폭 ${viewport.width}에서 형식 오류 문구가 나타나도 지도 높이와 시작점은 유지되고 카드만 아래로 이동한다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await openResult(page);
+    const map = page.getByRole("region", { name: "Map", exact: true });
+    await expect(map).toBeVisible();
+    await expectLoadedTiles(page);
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    const [mapBefore, cardBefore] = await Promise.all([
+      box(map),
+      box(resultCard(page)),
+    ]);
+    expect(mapBefore.height).toBeGreaterThan(0);
+
+    await page
+      .getByRole("textbox", { name: "IP address or domain", exact: true })
+      .fill("invalid address");
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+
+    await expect(page.getByRole("alert")).toHaveText(
+      "Enter a valid IPv4 address, IPv6 address, or domain.",
+    );
+    await expect(page.getByRole("alert")).toBeVisible();
+    const [mapAfter, cardAfter] = await Promise.all([
+      box(map),
+      box(resultCard(page)),
+    ]);
+    expect(Math.abs(mapAfter.height - mapBefore.height)).toBeLessThanOrEqual(1);
+    expect(Math.abs(mapAfter.y - mapBefore.y)).toBeLessThanOrEqual(1);
+    expect(cardAfter.y).toBeGreaterThan(cardBefore.y);
+  });
+}
