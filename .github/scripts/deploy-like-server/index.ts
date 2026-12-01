@@ -16,6 +16,12 @@ if (!rootArg || !keyPath || !certPath) {
 }
 const root = normalize(rootArg);
 const port = Number(portArg ?? 4180);
+const lookupFixture = readFileSync(
+  new URL(
+    "../../../src/pages/ip-address-tracker/api/fixtures/lookup-ipv4.json",
+    import.meta.url,
+  ),
+);
 
 const contentTypes: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -68,6 +74,12 @@ createSecureServer(
   },
   (request, response) => {
     const { pathname } = new URL(request.url, "https://localhost");
+    if (pathname === "/api/ip-geolocation") {
+      response
+        .writeHead(200, { "content-type": "application/json" })
+        .end(lookupFixture);
+      return;
+    }
     const file = resolveFile(pathname);
     const extension = extname(file);
     const headers: Record<string, string> = {

@@ -1,0 +1,12 @@
+{
+  "ip": "8.8.8.8",
+  "location": {
+    "city": "Mountain View",
+    "region": "California",
+    "postalCode": "94043",
+    "timezone": "-07:00",
+    "lat": 37.40599,
+    "lng": -122.078514
+  },
+  "isp": "Google LLC"
+}
