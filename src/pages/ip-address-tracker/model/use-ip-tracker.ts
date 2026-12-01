@@ -23,14 +23,14 @@ export const useIpTracker = (
     if (!pending) return;
 
     const controller = new AbortController();
-    const request =
-      pending.kind === "initial"
-        ? pending.attempt === 0 && initialLookup
-          ? initialLookup
-          : pending.attempt === 0
-            ? loadInitialLookup()
-            : fetchLookup(undefined, controller.signal)
-        : fetchLookup(pending.query, controller.signal);
+    let request: Promise<RequestResult<IpifyResponse>>;
+    if (pending.kind === "search") {
+      request = fetchLookup(pending.query, controller.signal);
+    } else if (pending.attempt === 0) {
+      request = initialLookup ?? loadInitialLookup();
+    } else {
+      request = fetchLookup(undefined, controller.signal);
+    }
 
     void request.then((response) => {
       if (!active || controller.signal.aborted) return;
@@ -51,14 +51,10 @@ export const useIpTracker = (
           result,
         });
       }
-      if (result.ok) {
-        setAnnouncement({
-          text: resultAnnouncement(result.data),
-          submission: state.submissionCount,
-        });
-      } else {
-        setAnnouncement({ text: "", submission: state.submissionCount });
-      }
+      setAnnouncement({
+        text: result.ok ? resultAnnouncement(result.data) : "",
+        submission: state.submissionCount,
+      });
     });
     return () => {
       active = false;
@@ -68,15 +64,15 @@ export const useIpTracker = (
     };
   }, [initialLookup, state.pending, state.submissionCount]);
 
-  return {
-    state,
-    dispatch,
-    announcement:
-      state.pending?.kind === "search"
-        ? "Searching…"
-        : state.formError?.kind === "invalid" &&
-            announcement.submission < state.submissionCount
-          ? ""
-          : announcement.text,
-  };
+  let announcementText = announcement.text;
+  if (state.pending?.kind === "search") {
+    announcementText = "Searching…";
+  } else if (
+    state.formError?.kind === "invalid" &&
+    announcement.submission < state.submissionCount
+  ) {
+    announcementText = "";
+  }
+
+  return { state, dispatch, announcement: announcementText };
 };

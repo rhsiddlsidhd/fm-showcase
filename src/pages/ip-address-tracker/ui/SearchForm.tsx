@@ -20,15 +20,13 @@ export const SearchForm = ({
   inputRef: RefObject<HTMLInputElement | null>;
 }) => {
   const [input, setInput] = useState("");
-  const errorText =
-    state.formError?.kind === "invalid"
-      ? FORMAT_ERROR
-      : state.formError?.kind === "lookup"
-        ? state.formError.rateLimited
-          ? RATE_LIMIT_ERROR
-          : LOOKUP_ERROR
-        : null;
   const isInvalid = state.formError?.kind === "invalid";
+  let errorText: string | null = null;
+  if (isInvalid) {
+    errorText = FORMAT_ERROR;
+  } else if (state.formError?.kind === "lookup") {
+    errorText = state.formError.rateLimited ? RATE_LIMIT_ERROR : LOOKUP_ERROR;
+  }
 
   return (
     <form
