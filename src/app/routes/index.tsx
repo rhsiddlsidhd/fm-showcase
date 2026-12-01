@@ -1,9 +1,11 @@
 import { createBrowserRouter, type RouteObject } from "react-router";
+import { loadInitialLookup } from "@/pages/ip-address-tracker/api/lookup";
 import { loadInitialForecast } from "@/pages/weather-app/api/forecast";
 
 // 응답을 기다리지 않고 요청만 넘긴다. 페이지는 청크가 오면 바로 그려지고,
 // 응답 전에는 페이지의 로딩 상태를 보인다.
 const weatherAppLoader = () => ({ forecast: loadInitialForecast() });
+const ipAddressTrackerLoader = () => ({ initialLookup: loadInitialLookup() });
 
 // 페이지는 라우트에 들어갈 때 불러온다. 페이지마다 따로 청크가 나뉘어,
 // 한 라우트가 처음 받는 JS에 다른 페이지의 코드가 섞이지 않는다.
@@ -28,6 +30,15 @@ export const routes: RouteObject[] = [
     HydrateFallback: () => null,
     lazy: async () => ({
       Component: (await import("@/pages/weather-app")).WeatherAppPage,
+    }),
+  },
+  {
+    path: "/ip-address-tracker",
+    loader: ipAddressTrackerLoader,
+    HydrateFallback: () => null,
+    lazy: async () => ({
+      Component: (await import("@/pages/ip-address-tracker"))
+        .IpAddressTrackerPage,
     }),
   },
 ];
