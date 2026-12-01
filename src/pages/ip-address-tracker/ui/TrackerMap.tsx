@@ -13,8 +13,10 @@ const LOCATION_ICON = L.icon({
 
 export const TrackerMap = ({
   coordinates,
+  verticalOffset,
 }: {
   coordinates: LookupResult["coordinates"];
+  verticalOffset: number;
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -56,6 +58,9 @@ export const TrackerMap = ({
       coordinates.longitude,
     ];
     map.setView(position, LOCATION_ZOOM, { animate: false });
+    if (verticalOffset > 0) {
+      map.panBy([0, -verticalOffset / 2], { animate: false });
+    }
     const marker = L.marker(position, {
       icon: LOCATION_ICON,
       alt: "Location of the IP address",
@@ -66,7 +71,7 @@ export const TrackerMap = ({
     return () => {
       marker.remove();
     };
-  }, [coordinates]);
+  }, [coordinates, verticalOffset]);
 
   return (
     <div

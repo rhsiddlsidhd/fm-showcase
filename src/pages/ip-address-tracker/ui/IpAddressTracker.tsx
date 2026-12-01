@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { RequestResult } from "@/shared/api";
 import { MotionConfig } from "motion/react";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
@@ -21,12 +21,37 @@ export const IpAddressTracker = ({
 }) => {
   const { state, dispatch, announcement } = useIpTracker(initialLookup);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const layoutRef = useRef<HTMLElement>(null);
+  const [mapOffset, setMapOffset] = useState(0);
   const result = state.card.kind === "result" ? state.card.result : null;
+
+  useEffect(() => {
+    const layout = layoutRef.current;
+    const card = layout?.querySelector<HTMLElement>('[data-slot="card"]');
+    const map = layout?.querySelector<HTMLElement>('[aria-label="Map"]');
+    if (!layout || !card || !map || typeof ResizeObserver === "undefined")
+      return;
+
+    const measure = () => {
+      const cardBottom = card.getBoundingClientRect().bottom;
+      const mapTop = map.getBoundingClientRect().top;
+      setMapOffset(Math.max(0, cardBottom - mapTop));
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(card);
+    observer.observe(map);
+    measure();
+
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className="theme-ip-address-tracker min-h-dvh bg-background font-sans text-base text-foreground">
-        <section className="relative z-10 flex min-h-[300px] flex-col items-center gap-6 bg-(--hero-surface) px-6 py-8 text-(--hero-foreground) md:min-h-[280px]">
+      <main
+        ref={layoutRef}
+        className="theme-ip-address-tracker min-h-dvh bg-background font-sans text-base text-foreground"
+      >
+        <section className="relative z-10 flex h-[300px] flex-col items-center gap-6 bg-(--hero-surface) px-6 py-8 text-(--hero-foreground) md:h-[280px]">
           <h1 className="font-heading text-4xl font-medium">
             IP Address Tracker
           </h1>
@@ -80,7 +105,10 @@ export const IpAddressTracker = ({
             )}
           </Card>
         </section>
-        <TrackerMap coordinates={result?.coordinates ?? null} />
+        <TrackerMap
+          coordinates={result?.coordinates ?? null}
+          verticalOffset={mapOffset}
+        />
         <p role="status" className="sr-only">
           {announcement}
         </p>
