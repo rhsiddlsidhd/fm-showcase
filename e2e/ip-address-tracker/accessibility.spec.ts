@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 // 접근성 흐름은 CSP와 격리한다. 보안 정책은 별도 작업 단위에서 검증한다.
@@ -93,6 +94,41 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
+test("첫 조회 성공 화면에 명암비를 제외한 WCAG 접근성 위반이 없다", async ({
+  page,
+}) => {
+  await openResult(page);
+  await expect(input(page)).toBeVisible();
+  await expect(searchButton(page)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Map" })).toBeVisible();
+
+  const { violations, passes } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .disableRules(["color-contrast"])
+    .analyze();
+
+  expect(passes.length, "실제 화면에 접근성 규칙이 적용된다").toBeGreaterThan(
+    0,
+  );
+  expect(
+    violations.map(({ id, nodes }) => ({
+      id,
+      targets: nodes.map((node) => node.target.join(" ")),
+    })),
+  ).toEqual([]);
+});
+
+test("첫 화면에서 Tab을 누르면 입력란 다음 검색 버튼으로 이동한다", async ({
+  page,
+}) => {
+  await openResult(page);
+
+  await page.keyboard.press("Tab");
+  await expect(input(page)).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(searchButton(page)).toBeFocused();
+});
+
 for (const { name, target, steps } of [
   { name: "입력란", target: input, steps: 1 },
   { name: "검색 버튼", target: searchButton, steps: 2 },
@@ -111,5 +147,96 @@ for (const { name, target, steps } of [
     }
 
     await expectKeyboardRing(control, unfocused, [255, 255, 255, 255]);
+  });
+}
+
+test("첫 조회 실패의 Try again 버튼에 Tab으로 포커스하면 불투명 진회색 링이 보인다", async ({
+  page,
+}) => {
+  await page.route("**/api/ip-geolocation*", (route) =>
+    route.fulfill({ status: 503 }),
+  );
+  await page.goto("/ip-address-tracker");
+  const retry = page.getByRole("button", { name: "Try again", exact: true });
+  await expect(retry).toBeVisible();
+  await page.addStyleTag({ content: "* { transition: none !important; }" });
+  const unfocused = await retry.evaluate(readRing);
+
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+
+  // 설계 theme.css의 --ring-on-card: hsl(0, 0%, 17%).
+  await expectKeyboardRing(retry, unfocused, [43, 43, 43, 255]);
+});
+
+test("첫 조회 실패 뒤 Try again을 Enter로 누르면 버튼이 사라지고 입력란에 포커스가 남는다", async ({
+  page,
+}) => {
+  await page.route("**/api/ip-geolocation*", (route) =>
+    route.fulfill({ status: 503 }),
+  );
+  await page.goto("/ip-address-tracker");
+  const retry = page.getByRole("button", { name: "Try again", exact: true });
+  await expect(retry).toBeVisible();
+  let release!: () => void;
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/api/ip-geolocation*", async (route) => {
+    await released;
+    await route.fulfill({ json: initialBody });
+  });
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(retry).toBeFocused();
+
+  await page.keyboard.press("Enter");
+
+  await expect(retry).toHaveCount(0);
+  await expect(
+    page.getByText("Looking up your IP address…", { exact: true }),
+  ).toBeVisible();
+  await expect(input(page)).toBeFocused();
+  release();
+  await expect(
+    page.getByRole("definition").filter({ hasText: initialBody.ip }),
+  ).toBeVisible();
+  await expect(input(page)).toBeFocused();
+});
+
+for (const { name, target } of [
+  { name: "입력란", target: input },
+  { name: "검색 버튼", target: searchButton },
+]) {
+  test(`${name}에서 Enter로 검색하면 조회 중과 완료 뒤에도 포커스가 그대로 남는다`, async ({
+    page,
+  }) => {
+    await openResult(page);
+    const searchBody = { ...initialBody, ip: "192.212.174.101" };
+    let release!: () => void;
+    const released = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route("**/api/ip-geolocation*", async (route) => {
+      await released;
+      await route.fulfill({ json: searchBody });
+    });
+    await input(page).fill(searchBody.ip);
+    if (name === "검색 버튼") await page.keyboard.press("Tab");
+    const control = target(page);
+    await expect(control).toBeFocused();
+
+    await page.keyboard.press("Enter");
+
+    await expect(searchButton(page)).toHaveAttribute("aria-busy", "true");
+    await expect(control).toBeFocused();
+    release();
+    await expect(
+      page.getByRole("definition").filter({ hasText: searchBody.ip }),
+    ).toBeVisible();
+    await expect(searchButton(page)).not.toHaveAttribute("aria-busy", "true");
+    await expect(control).toBeFocused();
   });
 }
