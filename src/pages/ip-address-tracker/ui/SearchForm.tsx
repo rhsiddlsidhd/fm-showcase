@@ -50,7 +50,7 @@ export const SearchForm = ({
           placeholder="Search for any IP address or domain"
           value={input}
           onChange={(event) => setInput(event.target.value)}
-          className="h-[58px] rounded-l-(--radius) rounded-r-none border-0 bg-background px-6 text-base text-foreground shadow-none placeholder:text-muted-foreground aria-invalid:ring-destructive md:text-base"
+          className="h-[58px] rounded-l-(--radius) rounded-r-none border-0 bg-background px-6 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-(--ring) aria-invalid:ring-destructive md:text-base"
         />
         <SearchButton pending={state.pending?.kind === "search"} />
       </div>

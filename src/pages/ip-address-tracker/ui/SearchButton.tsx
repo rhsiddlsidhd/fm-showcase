@@ -9,7 +9,7 @@ export const SearchButton = ({ pending }: { pending: boolean }) => (
     type="submit"
     aria-label="Search"
     aria-busy={pending || undefined}
-    className="h-[58px] w-[58px] shrink-0 rounded-l-none rounded-r-(--radius) bg-primary p-0 text-base text-primary-foreground hover:bg-(--primary-hover) focus-visible:ring-(--ring-on-card)"
+    className="h-[58px] w-[58px] shrink-0 rounded-l-none rounded-r-(--radius) bg-primary p-0 text-base text-primary-foreground hover:bg-(--primary-hover) focus-visible:ring-(--ring)"
   >
     {pending ? (
       <motion.div
