@@ -38,6 +38,18 @@ const isIpv6 = (value: string) => {
   }
 
   const compressed = compressionIndex !== -1;
+  if (compressed) {
+    const left = address.slice(0, compressionIndex);
+    const right = address.slice(compressionIndex + 2);
+    if (
+      left.startsWith(":") ||
+      left.endsWith(":") ||
+      right.startsWith(":") ||
+      right.endsWith(":")
+    ) {
+      return false;
+    }
+  }
   const groups = compressed
     ? [
         ...address.slice(0, compressionIndex).split(":").filter(Boolean),
