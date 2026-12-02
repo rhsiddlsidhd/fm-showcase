@@ -6,7 +6,7 @@ on:
     branches: [main]
 
 jobs:
-  verify:
+  checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,8 +24,39 @@ jobs:
       - run: npm run test
       - run: npm run build
       - run: npm run check:bundle
-      - run: npx playwright install --with-deps chromium firefox webkit
-      - run: npm run test:e2e
+
+  e2e:
+    runs-on: ubuntu-latest
+    # 브라우저 설치 지연을 피한다. 이미지 버전은 @playwright/test 잠금 버전과 맞춘다.
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble
+      options: --user 1001
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.17.0
+          cache: npm
+      - run: npm ci
+      - run: npm run test:e2e -- --shard=${{ matrix.shard }}/2
+
+  # main 보호 규칙의 필수 검사 이름을 유지하며 모든 병렬 검사 결과를 합친다.
+  verify:
+    if: ${{ always() }}
+    needs: [checks, e2e]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all checks
+        env:
+          CHECKS_RESULT: ${{ needs.checks.result }}
+          E2E_RESULT: ${{ needs.e2e.result }}
+        run: |
+          test "$CHECKS_RESULT" = success
+          test "$E2E_RESULT" = success
 
   # 라우트별 성능을 모바일 랩 측정으로 남긴다(adr/0011-performance-targets-core-web-vitals-good.md).
   # 결과와 목표 대비 판정은 job 로그와 artifact에 남는다. merge 필수 검사(verify)에는 넣지 않는다.
