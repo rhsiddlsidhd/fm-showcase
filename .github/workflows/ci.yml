@@ -28,7 +28,9 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
     # 브라우저 설치 지연을 피한다. 이미지 버전은 @playwright/test 잠금 버전과 맞춘다.
-    container: mcr.microsoft.com/playwright:v1.64.1-noble
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble
+      options: --user 1001
     strategy:
       fail-fast: false
       matrix:
