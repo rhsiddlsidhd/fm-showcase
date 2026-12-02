@@ -27,6 +27,8 @@ jobs:
 
   e2e:
     runs-on: ubuntu-latest
+    # 브라우저 설치 지연을 피한다. 이미지 버전은 @playwright/test 잠금 버전과 맞춘다.
+    container: mcr.microsoft.com/playwright:v1.64.1-noble
     strategy:
       fail-fast: false
       matrix:
@@ -38,7 +40,6 @@ jobs:
           node-version: 24.17.0
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:e2e -- --shard=${{ matrix.shard }}/2
 
   # main 보호 규칙의 필수 검사 이름을 유지하며 모든 병렬 검사 결과를 합친다.
