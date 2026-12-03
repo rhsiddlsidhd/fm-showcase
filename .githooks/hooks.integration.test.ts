@@ -3,6 +3,7 @@
 import { spawnSync } from "node:child_process";
 import {
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
@@ -113,14 +114,7 @@ function push(work: string, branch: string) {
 }
 
 // pre-push 가 실행하는 품질 검사 scripts. 실행 순서는 훅이 정한 순서다.
-const QUALITY_SCRIPTS = [
-  "typecheck",
-  "lint",
-  "lint:fsd",
-  "lint:css",
-  "format:check",
-  "test:changed",
-];
+const QUALITY_SCRIPTS = ["typecheck", "lint:fsd", "test:changed"];
 
 // 작업 저장소 바깥(임시 루트)에 둔다. 작업 트리 안에 쓰면 dirty 판정에 걸린다.
 const markerPath = (work: string) => join(work, "..", "ran.log");
@@ -183,6 +177,72 @@ describe("pre-commit 훅 연결", SLOW, () => {
     expect(result.status, result.stderr).toBe(0);
     expect(commitCount(work)).toBe("2");
   });
+
+  it("스테이징된 JSON의 포맷 오류는 커밋을 막는다", () => {
+    const work = createRepo();
+    gitOk(work, "switch", "-c", "feat/x");
+    writeFileSync(join(work, "data.json"), '{"value":1}');
+    gitOk(work, "add", "data.json");
+    enableHooks(work);
+
+    const result = commit(work, "chore: add data");
+
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain("data.json: Prettier 포맷 검사가 실패했다");
+    expect(commitCount(work)).toBe("1");
+  });
+
+  it("작업 트리의 포맷 오류가 스테이징된 정상 내용을 가리지 않는다", () => {
+    const work = createRepo();
+    gitOk(work, "switch", "-c", "feat/x");
+    writeFileSync(join(work, "data.json"), '{ "value": 1 }\n');
+    gitOk(work, "add", "data.json");
+    writeFileSync(join(work, "data.json"), '{"value":1}');
+    enableHooks(work);
+
+    const result = commit(work, "chore: add data");
+
+    expect(result.status, result.stderr).toBe(0);
+    expect(commitCount(work)).toBe("2");
+  });
+
+  it("스테이징된 TypeScript의 ESLint 오류는 커밋을 막는다", () => {
+    const work = createRepo();
+    gitOk(work, "switch", "-c", "feat/x");
+    writeFileSync(
+      join(work, "eslint.config.mjs"),
+      'export default [{ files: ["**/*.ts"], rules: { "no-unused-vars": "error" } }];\n',
+    );
+    writeFileSync(join(work, "unused.ts"), "const unused = 1;\n");
+    gitOk(work, "add", "unused.ts");
+    enableHooks(work);
+
+    const result = commit(work, "chore: add unused code");
+
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain("no-unused-vars");
+    expect(commitCount(work)).toBe("1");
+  });
+
+  it("스테이징된 슬라이스 CSS의 Stylelint 오류는 커밋을 막는다", () => {
+    const work = createRepo();
+    gitOk(work, "switch", "-c", "feat/x");
+    writeFileSync(
+      join(work, "stylelint.config.mjs"),
+      'export default { rules: { "property-disallowed-list": ["color"] } };\n',
+    );
+    const css = join(work, "src", "pages", "example", "ui");
+    mkdirSync(css, { recursive: true });
+    writeFileSync(join(css, "theme.css"), "a {\n  color: red;\n}\n");
+    gitOk(work, "add", "src/pages/example/ui/theme.css");
+    enableHooks(work);
+
+    const result = commit(work, "chore: add invalid css");
+
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain("property-disallowed-list");
+    expect(commitCount(work)).toBe("1");
+  });
 });
 
 describe("commit-msg 훅 연결", SLOW, () => {
@@ -244,16 +304,16 @@ describe("pre-push 훅 연결", SLOW, () => {
   it("품질 검사 하나가 실패하면 그 자리에서 멈추고 push 가 원격에 반영되지 않는다", () => {
     const work = createRepo();
     gitOk(work, "switch", "-c", "feat/x");
-    commitPackageJson(work, "lint");
+    commitPackageJson(work, "lint:fsd");
     enableHooks(work);
 
     const result = push(work, "feat/x");
 
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain(
-      "[pre-push] 거부한다: npm run lint 실패(exit 1)",
+      "[pre-push] 거부한다: npm run lint:fsd 실패(exit 1)",
     );
-    expect(ranScripts(work)).toBe("typecheck lint");
+    expect(ranScripts(work)).toBe("typecheck lint:fsd");
     expect(remoteRef(work, "feat/x")).toBe("");
   });
 
