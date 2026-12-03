@@ -11,3 +11,4 @@ playwright-report/
 _workspace*/
 .challenge
 .playwright-cli/
+.vercel
