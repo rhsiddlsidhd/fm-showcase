@@ -31,6 +31,11 @@ async function openResult(page: Page) {
 async function focusMapWithKeyboard(page: Page) {
   const map = page.getByRole("region", { name: "Map", exact: true });
   await expect(map).toBeVisible();
+  // Leaflet은 lazy로 받는다. 지도가 붙기 전(출처 링크가 생기기 전)의 빈 영역은 조작할 것이 없어
+  // 포커스를 받지 않으므로, 지도가 붙은 뒤에 Tab을 누른다.
+  await expect(
+    map.getByRole("link", { name: "OpenStreetMap contributors", exact: true }),
+  ).toBeVisible();
   await page.keyboard.press("Tab");
   await expect(input(page)).toBeFocused();
   await page.keyboard.press("Tab");
@@ -133,7 +138,12 @@ test("첫 조회 성공 화면에 명암비를 제외한 WCAG 접근성 위반�
   await openResult(page);
   await expect(input(page)).toBeVisible();
   await expect(searchButton(page)).toBeVisible();
-  await expect(page.getByRole("region", { name: "Map" })).toBeVisible();
+  const map = page.getByRole("region", { name: "Map" });
+  await expect(map).toBeVisible();
+  // Leaflet은 lazy로 받으므로, 지도가 붙은 뒤의 DOM을 검사하도록 출처 링크를 기다린다.
+  await expect(
+    map.getByRole("link", { name: "OpenStreetMap contributors", exact: true }),
+  ).toBeVisible();
 
   const { violations, passes } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])

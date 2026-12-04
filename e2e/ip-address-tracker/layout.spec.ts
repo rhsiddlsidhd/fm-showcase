@@ -116,7 +116,7 @@ test("폭 767에서 768로 바뀌면 히어로가 모바일 배경 300px에서 �
   await openResult(page);
   await expect(hero(page)).toHaveCSS(
     "background-image",
-    /\/ip-address-tracker\/images\/pattern-bg-mobile\.png/,
+    /\/ip-address-tracker\/images\/pattern-bg-mobile\.avif/,
   );
   expectApproximate((await box(hero(page))).height, 300);
 
@@ -124,7 +124,7 @@ test("폭 767에서 768로 바뀌면 히어로가 모바일 배경 300px에서 �
 
   await expect(hero(page)).toHaveCSS(
     "background-image",
-    /\/ip-address-tracker\/images\/pattern-bg-desktop\.png/,
+    /\/ip-address-tracker\/images\/pattern-bg-desktop\.avif/,
   );
   expectApproximate((await box(hero(page))).height, 280);
 });

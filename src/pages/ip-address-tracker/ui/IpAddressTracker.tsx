@@ -51,7 +51,7 @@ export const IpAddressTracker = ({
         ref={layoutRef}
         className="theme-ip-address-tracker min-h-dvh bg-background font-sans text-base text-foreground"
       >
-        <section className="relative z-10 flex h-[300px] flex-col items-center gap-6 bg-(--hero-surface) bg-[url('/ip-address-tracker/images/pattern-bg-mobile.png')] bg-cover bg-center px-6 py-8 text-(--hero-foreground) md:h-[280px] md:bg-[url('/ip-address-tracker/images/pattern-bg-desktop.png')]">
+        <section className="relative z-10 flex h-[300px] flex-col items-center gap-6 bg-(--hero-surface) bg-[url('/ip-address-tracker/images/pattern-bg-mobile.avif')] bg-cover bg-center px-6 py-8 text-(--hero-foreground) md:h-[280px] md:bg-[url('/ip-address-tracker/images/pattern-bg-desktop.avif')]">
           <h1 className="font-heading text-2xl font-medium lg:text-4xl">
             IP Address Tracker
           </h1>
