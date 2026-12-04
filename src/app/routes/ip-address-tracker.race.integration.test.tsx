@@ -2,11 +2,17 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { setupTestServer } from "@/shared/test";
 import { routes } from "./index";
 
 const server = setupTestServer();
+
+// lazy 라우트가 처음 불러오는 페이지 모듈을 미리 받아 둔다. 첫 테스트가 모듈 로딩을 기다리는 사이
+// 붙잡아 둔 조회가 요청 시간 제한(REQUEST_TIMEOUT_MS)을 넘겨 재요청되지 않게 한다.
+beforeAll(async () => {
+  await import("@/pages/ip-address-tracker");
+}, 30_000);
 const LOADING = "Looking up your IP address…";
 const INITIAL_ERROR =
   "Something went wrong while looking up your IP address. Please try again.";
