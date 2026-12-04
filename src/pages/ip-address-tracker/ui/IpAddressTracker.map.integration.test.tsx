@@ -1,13 +1,19 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { loadInitialLookup } from "../api/lookup";
 import type { IpifyResponse } from "../model/lookup-result";
 import { setupTestServer } from "@/shared/test";
 import { IpAddressTracker } from "./IpAddressTracker";
 
 const server = setupTestServer();
+
+// 지도 모듈(LeafletMap)은 lazy로 받는다. 첫 조회를 붙잡아 둔 채 지도를 기다리는 테스트가 모듈 로딩 시간
+// 때문에 요청 시간 제한(REQUEST_TIMEOUT_MS)을 넘기지 않도록 미리 받아 둔다.
+beforeAll(async () => {
+  await import("./LeafletMap");
+}, 30_000);
 const LOOKUP_URL = "/api/ip-geolocation";
 const MARKER_NAME = "Location of the IP address";
 const INITIAL_ERROR =
@@ -66,6 +72,10 @@ const renderTracker = () =>
 
 const getMap = () => screen.getByRole("region", { name: "Map" });
 
+// Leaflet은 lazy로 받으므로, 지도가 붙은 뒤(출처 링크가 생긴 뒤)에 지도 내용을 확인한다.
+const waitForMap = () =>
+  within(getMap()).findByRole("link", { name: /OpenStreetMap/ });
+
 const expectOneMarker = async () => {
   await waitFor(() =>
     expect(
@@ -74,13 +84,15 @@ const expectOneMarker = async () => {
   );
 };
 
-const expectNoMarker = () => {
+const expectNoMarker = async () => {
+  await waitForMap();
   expect(
     within(getMap()).queryByRole("img", { name: MARKER_NAME }),
   ).not.toBeInTheDocument();
 };
 
-const expectAttribution = () => {
+const expectAttribution = async () => {
+  await waitForMap();
   const map = getMap();
   expect(map).toHaveTextContent("OpenStreetMap contributors");
   expect(
@@ -119,7 +131,7 @@ describe("IP 주소 추적기 지도", () => {
 
     try {
       expect(screen.getByText("Looking up your IP address…")).toBeVisible();
-      expectNoMarker();
+      await expectNoMarker();
     } finally {
       held.release();
     }
@@ -165,7 +177,7 @@ describe("IP 주소 추적기 지도", () => {
     renderTracker();
 
     try {
-      expectAttribution();
+      await expectAttribution();
     } finally {
       held.release();
       await screen.findByText("8.8.8.8", { selector: "dd" });
@@ -180,7 +192,7 @@ describe("IP 주소 추적기 지도", () => {
 
     await screen.findByText(INITIAL_ERROR);
 
-    expectAttribution();
+    await expectAttribution();
   });
 
   it("첫 조회가 실패하면 지도에 위치 표식이 없다", async () => {
@@ -191,7 +203,7 @@ describe("IP 주소 추적기 지도", () => {
 
     await screen.findByText(INITIAL_ERROR);
 
-    expectNoMarker();
+    await expectNoMarker();
   });
 
   it("좌표 없는 첫 조회 결과는 카드 항목 넷을 표시하고 지도에 위치 표식이 없다", async () => {
@@ -202,7 +214,7 @@ describe("IP 주소 추적기 지도", () => {
 
     await expectNoCoordinatesResult();
 
-    expectNoMarker();
+    await expectNoMarker();
   });
 
   it("좌표 있는 결과 뒤 좌표 없는 결과가 오면 카드를 바꾸고 이전 위치 표식을 지운다", async () => {

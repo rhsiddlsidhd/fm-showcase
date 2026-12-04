@@ -8,10 +8,12 @@ import { routes } from "./index";
 
 const server = setupTestServer();
 
-// lazy 라우트가 처음 불러오는 페이지 모듈을 미리 받아 둔다. 첫 테스트가 모듈 로딩을 기다리는 사이
-// 붙잡아 둔 조회가 요청 시간 제한(REQUEST_TIMEOUT_MS)을 넘겨 재요청되지 않게 한다.
+// lazy 라우트가 처음 불러오는 페이지 모듈과, 페이지가 lazy로 받는 지도 모듈(LeafletMap)을 미리 받아 둔다.
+// 첫 테스트가 모듈 로딩을 기다리는 사이 붙잡아 둔 조회가 요청 시간 제한(REQUEST_TIMEOUT_MS)을 넘겨
+// 재요청되지 않게 한다.
 beforeAll(async () => {
   await import("@/pages/ip-address-tracker");
+  await import("@/pages/ip-address-tracker/ui/LeafletMap");
 }, 30_000);
 const LOADING = "Looking up your IP address…";
 const INITIAL_ERROR =
@@ -130,7 +132,13 @@ const submitSearch = async (
   if (input) await user.type(getSearchInput(), input);
   await user.click(getSearchButton());
 };
-const expectSearchResult = () => {
+// 지도(Leaflet)는 페이지 모듈과 따로 lazy로 받으므로, 지도가 붙은 뒤(출처 링크가 생긴 뒤)에 표식을 본다.
+const waitForMap = () =>
+  within(screen.getByRole("region", { name: "Map" })).findByRole("link", {
+    name: /OpenStreetMap/,
+  });
+const expectSearchResult = async () => {
+  await waitForMap();
   expect(getResultValues()).toEqual(searchValues);
   expect(screen.getAllByRole("term")).toHaveLength(4);
   expect(screen.queryByText(LOADING)).not.toBeInTheDocument();
@@ -143,7 +151,8 @@ const expectSearchResult = () => {
     }),
   ).toHaveLength(1);
 };
-const expectFormatFailure = () => {
+const expectFormatFailure = async () => {
+  await waitForMap();
   expect(screen.getByText(INITIAL_ERROR)).toBeVisible();
   expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
   expect(
@@ -181,7 +190,7 @@ describe("IP 주소 추적기 라우트의 늦은 첫 조회 응답", () => {
       await submitSearch(user, "9.9.9.9");
 
       await screen.findByText("9.9.9.9", { selector: "dd" });
-      expectSearchResult();
+      await expectSearchResult();
       expect(requests[0]!.signal.aborted).toBe(false);
       expect(respond).not.toHaveBeenCalled();
       expect(new URL(requests[1]!.url).searchParams.get("ipAddress")).toBe(
@@ -193,7 +202,7 @@ describe("IP 주소 추적기 라우트의 늦은 첫 조회 응답", () => {
       expect(respond).toHaveBeenCalledTimes(outcome === "성공" ? 1 : 2);
       expect(requests).toHaveLength(outcome === "성공" ? 2 : 3);
       expect(requests[0]!.signal.aborted).toBe(false);
-      expectSearchResult();
+      await expectSearchResult();
       expect(screen.queryByRole("alert")).not.toBeInTheDocument();
       expect(getSearchButton()).not.toHaveAttribute("aria-busy");
     },
@@ -223,7 +232,7 @@ describe("IP 주소 추적기 라우트의 늦은 첫 조회 응답", () => {
     search.release();
     await screen.findByText("9.9.9.9", { selector: "dd" });
 
-    expectSearchResult();
+    await expectSearchResult();
     expect(getSearchButton()).not.toHaveAttribute("aria-busy");
     expect(requests).toHaveLength(2);
   });
@@ -242,7 +251,7 @@ describe("IP 주소 추적기 라우트의 늦은 첫 조회 응답", () => {
 
       await submitSearch(user, input);
 
-      expectFormatFailure();
+      await expectFormatFailure();
       expect(respond).not.toHaveBeenCalled();
       expect(requests[0]!.signal.aborted).toBe(false);
 
@@ -250,7 +259,7 @@ describe("IP 주소 추적기 라우트의 늦은 첫 조회 응답", () => {
 
       expect(respond).toHaveBeenCalledOnce();
       expect(requests[0]!.signal.aborted).toBe(false);
-      expectFormatFailure();
+      await expectFormatFailure();
       expect(getSearchInput()).toHaveValue(input);
       expect(requests).toHaveLength(1);
     },
@@ -269,7 +278,7 @@ describe("IP 주소 추적기 라우트의 늦은 첫 조회 응답", () => {
       const { router, user } = await renderTracker();
       await waitFor(() => expect(requests).toHaveLength(1));
       await submitSearch(user, "");
-      expectFormatFailure();
+      await expectFormatFailure();
 
       await user.click(screen.getByRole("button", { name: "Try again" }));
 
@@ -284,7 +293,7 @@ describe("IP 주소 추적기 라우트의 늦은 첫 조회 응답", () => {
 
       retry.release();
       await screen.findByText("9.9.9.9", { selector: "dd" });
-      expectSearchResult();
+      await expectSearchResult();
       if (order === "다시 시도 먼저") {
         expect(respond).not.toHaveBeenCalled();
         await releaseLoader(router, initial);
@@ -292,7 +301,7 @@ describe("IP 주소 추적기 라우트의 늦은 첫 조회 응답", () => {
 
       expect(respond).toHaveBeenCalledOnce();
       expect(requests[0]!.signal.aborted).toBe(false);
-      expectSearchResult();
+      await expectSearchResult();
       expect(
         within(screen.getByRole("search")).getByRole("alert"),
       ).toHaveTextContent(FORMAT_ERROR);

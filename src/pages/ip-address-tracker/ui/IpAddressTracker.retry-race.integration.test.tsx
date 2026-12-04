@@ -1,13 +1,19 @@
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { loadInitialLookup } from "../api/lookup";
 import type { IpifyResponse } from "../model/lookup-result";
 import { setupTestServer } from "@/shared/test";
 import { IpAddressTracker } from "./IpAddressTracker";
 
 const server = setupTestServer();
+
+// 지도 모듈(LeafletMap)은 lazy로 받는다. 조회를 붙잡아 둔 채 지도를 기다리는 단언이 모듈 로딩 시간
+// 때문에 요청 시간 제한(REQUEST_TIMEOUT_MS)을 넘기지 않도록 미리 받아 둔다.
+beforeAll(async () => {
+  await import("./LeafletMap");
+}, 30_000);
 const INITIAL_ERROR =
   "Something went wrong while looking up your IP address. Please try again.";
 const LOOKING_UP = "Looking up your IP address…";
@@ -141,6 +147,10 @@ const expectFailureCard = async (message = INITIAL_ERROR) => {
   expect(within(cardAlert!).getByText(message)).toBeVisible();
   expect(screen.queryAllByRole("term")).toHaveLength(0);
   expect(screen.queryAllByRole("definition")).toHaveLength(0);
+  // Leaflet은 lazy로 받으므로 지도가 붙은 뒤(출처 링크가 생긴 뒤)에 표식이 없는지 본다.
+  await within(screen.getByRole("region", { name: "Map" })).findByRole("link", {
+    name: /OpenStreetMap/,
+  });
   expect(
     within(screen.getByRole("region", { name: "Map" })).queryByRole("img", {
       name: "Location of the IP address",
