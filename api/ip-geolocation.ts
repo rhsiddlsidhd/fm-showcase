@@ -1,7 +1,11 @@
 const IPIFY_URL = "https://geo.ipify.org/api/v2/country,city";
 const NO_STORE = { "Cache-Control": "no-store" };
 
-export default async function handler(request: Request): Promise<Response> {
+// Vercel Node.js 런타임은 default export 객체의 fetch에만 Web Request를 넘긴다.
+// default export 함수에는 Node의 (req, res)를 넘겨 request.url이 상대 경로가 된다.
+export default { fetch: handleRequest };
+
+async function handleRequest(request: Request): Promise<Response> {
   const respond = (status: number, body?: string) =>
     new Response(body ?? null, { status, headers: NO_STORE });
 

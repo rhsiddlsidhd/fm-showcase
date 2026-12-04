@@ -14,8 +14,11 @@ import {
 import handler from "./ip-geolocation.ts";
 
 // API 명세의 직접 호출 계약: Web Request를 받고 Web Response를 반환한다.
-const handleRequest: (request: Request) => Response | Promise<Response> =
-  handler;
+// Vercel Node.js 런타임은 default export 객체의 fetch에만 Web Request를 넘긴다.
+// default export 함수에는 Node의 (req, res)를 넘긴다.
+const handleRequest: (request: Request) => Response | Promise<Response> = (
+  request,
+) => handler.fetch(request);
 const IPIFY_URL = "https://geo.ipify.org/api/v2/country,city";
 const API_KEY = "test-ipify-server-secret";
 // .sdd/ip-address-tracker/api-spec.md의 IPify Country + City 문서 예시.
