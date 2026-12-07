@@ -1,7 +1,5 @@
 # Branch 규칙
 
-전역 `GIT.md`의 Branch 규칙에 아래 항목을 더한다.
-
 ## Issue 브랜치
 
 Issue 브랜치는 Issue에 연결된 브랜치다. Issue 하나의 작업을 모으고, `main`에 merge되면 그 Issue를 닫는다.

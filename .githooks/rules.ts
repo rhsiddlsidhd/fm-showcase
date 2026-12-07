@@ -1,4 +1,4 @@
-// ~/.codex/docs/GIT.md 의 Naming 규칙 중 기계가 판정할 수 있는 것만 담는다.
+// 브랜치 이름과 커밋 메시지 규칙 중 기계가 판정할 수 있는 것만 담는다.
 export const DEFAULT_BRANCH = "main";
 
 export const PREFIXES = [
