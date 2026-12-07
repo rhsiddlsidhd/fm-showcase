@@ -14,6 +14,12 @@ const requiredError = "This field is required";
 
 type Step = "personal-info" | "plan" | "add-ons" | "summary";
 
+const previousSteps = {
+  plan: "personal-info",
+  "add-ons": "plan",
+  summary: "add-ons",
+} satisfies Record<Exclude<Step, "personal-info">, Step>;
+
 export const MultiStepForm = () => {
   const [personalInfo, setPersonalInfo] = useState<PersonalInfo>({
     name: "",
@@ -26,6 +32,7 @@ export const MultiStepForm = () => {
   const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly");
   const [showPlanError, setShowPlanError] = useState(false);
   const [addOnIds, setAddOnIds] = useState<AddOnId[]>([]);
+  const previousStep = step === "personal-info" ? null : previousSteps[step];
 
   function submitPersonalInfo(event: SubmitEvent<HTMLFormElement>) {
     const email = event.currentTarget.elements.namedItem("email");
@@ -117,16 +124,29 @@ export const MultiStepForm = () => {
               addOnIds={addOnIds}
               billingCycle={billingCycle}
               planId={planId}
+              onChangePlan={() => setStep("plan")}
             />
           )}
-          {step !== "summary" && (
-            <Button
-              className="h-10 self-end px-4 hover:bg-(--next-hover) lg:h-12 lg:px-6 lg:text-base"
-              type="submit"
-            >
-              Next Step
-            </Button>
-          )}
+          <div className="flex items-center gap-4">
+            {previousStep && (
+              <Button
+                className="h-10 px-0 text-muted-foreground hover:bg-transparent hover:text-foreground lg:h-12 lg:text-base"
+                type="button"
+                variant="ghost"
+                onClick={() => setStep(previousStep)}
+              >
+                Go Back
+              </Button>
+            )}
+            {step !== "summary" && (
+              <Button
+                className="ml-auto h-10 px-4 hover:bg-(--next-hover) lg:h-12 lg:px-6 lg:text-base"
+                type="submit"
+              >
+                Next Step
+              </Button>
+            )}
+          </div>
         </form>
       </div>
     </div>

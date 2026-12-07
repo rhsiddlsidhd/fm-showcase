@@ -1,3 +1,4 @@
+import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 import {
   addOns,
@@ -12,12 +13,14 @@ type SummaryStepProps = {
   planId: PlanId;
   billingCycle: BillingCycle;
   addOnIds: readonly AddOnId[];
+  onChangePlan: () => void;
 };
 
 export const SummaryStep = ({
   planId,
   billingCycle,
   addOnIds,
+  onChangePlan,
 }: SummaryStepProps) => {
   const plan = plans[planId];
   const isYearly = billingCycle === "yearly";
@@ -41,7 +44,18 @@ export const SummaryStep = ({
       <div className="flex flex-col gap-5">
         <Card className="rounded-lg border-none bg-(--summary-background) p-4 lg:px-6">
           <dl className="flex items-center justify-between gap-3 text-sm font-medium lg:text-base">
-            <dt>{`${plan.name} (${cycleName})`}</dt>
+            <dt className="flex flex-col">
+              <span>{`${plan.name} (${cycleName})`}</span>
+              <Button
+                className="self-start rounded-sm px-0 text-sm font-normal text-muted-foreground underline hover:text-secondary"
+                size="xs"
+                type="button"
+                variant="link"
+                onClick={onChangePlan}
+              >
+                Change
+              </Button>
+            </dt>
             <dd className="shrink-0 font-bold">{`$${plan[billingCycle]}/${unit}`}</dd>
           </dl>
           {selectedAddOns.length > 0 && (
