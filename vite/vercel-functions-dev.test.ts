@@ -154,6 +154,13 @@ describe("개발 서버의 /api/<이름> 요청", () => {
       })
       .toBe("v2");
   });
+
+  it("/api/ 밖의 요청은 Vite가 그대로 처리한다", async () => {
+    const response = await fetch(`${origin}/`);
+
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain("<title>app</title>");
+  });
 });
 
 describe("플러그인이 켜지는 조건", () => {
