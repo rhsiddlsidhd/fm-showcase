@@ -1,15 +1,21 @@
 import { useId } from "react";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { FieldGroup, FieldLabel } from "@/shared/ui/field";
-import { addOns, type AddOnId } from "../model/catalog";
+import { addOns, type AddOnId, type BillingCycle } from "../model/catalog";
 
 type AddOnStepProps = {
+  billingCycle: BillingCycle;
   selectedIds: readonly AddOnId[];
   onToggle: (addOnId: AddOnId) => void;
 };
 
-export const AddOnStep = ({ selectedIds, onToggle }: AddOnStepProps) => {
+export const AddOnStep = ({
+  billingCycle,
+  selectedIds,
+  onToggle,
+}: AddOnStepProps) => {
   const id = useId();
+  const unit = billingCycle === "yearly" ? "yr" : "mo";
 
   return (
     <>
@@ -21,7 +27,7 @@ export const AddOnStep = ({ selectedIds, onToggle }: AddOnStepProps) => {
       </header>
       <FieldGroup className="gap-3 lg:gap-4">
         {(Object.keys(addOns) as AddOnId[]).map((addOnId) => {
-          const { name, description, monthly } = addOns[addOnId];
+          const { name, description, [billingCycle]: price } = addOns[addOnId];
           const inputId = `${id}-${addOnId}`;
           const labelId = `${inputId}-label`;
           const detailsId = `${inputId}-details`;
@@ -58,7 +64,7 @@ export const AddOnStep = ({ selectedIds, onToggle }: AddOnStepProps) => {
                 className="shrink-0 font-normal text-secondary"
                 id={priceId}
               >
-                {`+$${monthly}/mo`}
+                {`+$${price}/${unit}`}
               </span>
             </FieldLabel>
           );

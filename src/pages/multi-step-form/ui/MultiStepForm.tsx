@@ -117,7 +117,11 @@ export const MultiStepForm = () => {
             />
           )}
           {step === "add-ons" && (
-            <AddOnStep selectedIds={addOnIds} onToggle={toggleAddOn} />
+            <AddOnStep
+              billingCycle={billingCycle}
+              selectedIds={addOnIds}
+              onToggle={toggleAddOn}
+            />
           )}
           {step === "summary" && planId !== null && (
             <SummaryStep
