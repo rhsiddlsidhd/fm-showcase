@@ -1,5 +1,5 @@
 // git 훅(commit-msg, pre-commit, pre-push)이 호출한다. 사용법: index.ts <훅 이름> [훅 인자...]
-// ~/.codex/docs/GIT.md 의 규칙 중 기계가 판정할 수 있는 것만 강제한다.
+// Git 규칙 중 기계가 판정할 수 있는 것만 강제한다.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { validateCommitBranch } from "./branch.ts";
@@ -30,7 +30,7 @@ const [hook, ...args] = process.argv.slice(2);
 
 switch (hook) {
   case "commit-msg": {
-    // 병합 중 git 이 만드는 메시지는 GIT.md 가 다루지 않으므로 검사하지 않는다.
+    // 병합 중 git 이 만드는 메시지는 커밋 메시지 규칙의 대상이 아니므로 검사하지 않는다.
     if (isMerging()) break;
     const file = args[0];
     if (!file) reject(hook, "메시지 파일 경로가 없다");
