@@ -1,21 +1,16 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import {
+  holdLookup,
+  initialBody,
+  routeLookup,
+  routeLookupToHttp503,
+  routeTiles,
+} from "./network-route.ts";
 
 // 접근성 흐름은 CSP와 격리한다. 보안 정책은 별도 작업 단위에서 검증한다.
 test.use({ bypassCSP: true });
 
-const initialBody = {
-  ip: "8.8.8.8",
-  location: {
-    city: "Mountain View",
-    region: "California",
-    postalCode: "94043",
-    timezone: "-07:00",
-    lat: 37.40599,
-    lng: -122.078514,
-  },
-  isp: "Google LLC",
-};
 const input = (page: Page) =>
   page.getByRole("textbox", { name: "IP address or domain", exact: true });
 const searchButton = (page: Page) =>
@@ -124,12 +119,8 @@ async function expectKeyboardRing(
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.route("**/api/ip-geolocation*", (route) =>
-    route.fulfill({ json: initialBody }),
-  );
-  await page.route("https://tile.openstreetmap.org/**", (route) =>
-    route.fulfill({ path: "e2e/ip-address-tracker/tile.png" }),
-  );
+  await routeLookup(page);
+  await routeTiles(page);
 });
 
 test("첫 조회 성공 화면에 명암비를 제외한 WCAG 접근성 위반이 없다", async ({
@@ -259,9 +250,7 @@ for (const { name, target, steps } of [
 test("첫 조회 실패의 Try again 버튼에 Tab으로 포커스하면 불투명 진회색 링이 보인다", async ({
   page,
 }) => {
-  await page.route("**/api/ip-geolocation*", (route) =>
-    route.fulfill({ status: 503 }),
-  );
+  await routeLookupToHttp503(page);
   await page.goto("/ip-address-tracker");
   const retry = page.getByRole("button", { name: "Try again", exact: true });
   await expect(retry).toBeVisible();
@@ -279,20 +268,11 @@ test("첫 조회 실패의 Try again 버튼에 Tab으로 포커스하면 불투�
 test("첫 조회 실패 뒤 Try again을 Enter로 누르면 버튼이 사라지고 입력란에 포커스가 남는다", async ({
   page,
 }) => {
-  await page.route("**/api/ip-geolocation*", (route) =>
-    route.fulfill({ status: 503 }),
-  );
+  await routeLookupToHttp503(page);
   await page.goto("/ip-address-tracker");
   const retry = page.getByRole("button", { name: "Try again", exact: true });
   await expect(retry).toBeVisible();
-  let release!: () => void;
-  const released = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  await page.route("**/api/ip-geolocation*", async (route) => {
-    await released;
-    await route.fulfill({ json: initialBody });
-  });
+  const release = await holdLookup(page, initialBody);
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
@@ -321,14 +301,7 @@ for (const { name, target } of [
   }) => {
     await openResult(page);
     const searchBody = { ...initialBody, ip: "192.212.174.101" };
-    let release!: () => void;
-    const released = new Promise<void>((resolve) => {
-      release = resolve;
-    });
-    await page.route("**/api/ip-geolocation*", async (route) => {
-      await released;
-      await route.fulfill({ json: searchBody });
-    });
+    const release = await holdLookup(page, searchBody);
     await input(page).fill(searchBody.ip);
     if (name === "검색 버튼") await page.keyboard.press("Tab");
     const control = target(page);

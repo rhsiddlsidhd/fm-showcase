@@ -1,34 +1,16 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import {
+  holdLookup,
+  initialBody,
+  routeLookup,
+  routeLookupToHttp503,
+  routeTiles,
+  searchBody,
+} from "./network-route.ts";
 
 // 지도 기능은 CSP와 격리한다. 보안 정책은 K23·K24에서 별도로 검증한다.
 test.use({ bypassCSP: true });
 
-// api-spec.md의 Country + City 예시와 lookup-search 사례.
-// 공유 fixture 파일은 아직 없어 기존 showcase.spec.ts처럼 응답을 직접 만든다.
-const initialBody = {
-  ip: "8.8.8.8",
-  location: {
-    city: "Mountain View",
-    region: "California",
-    postalCode: "94043",
-    timezone: "-07:00",
-    lat: 37.40599,
-    lng: -122.078514,
-  },
-  isp: "Google LLC",
-};
-const searchBody = {
-  ip: "192.212.174.101",
-  location: {
-    city: "Brooklyn",
-    region: "New York",
-    postalCode: "10001",
-    timezone: "-05:00",
-    lat: 40.6782,
-    lng: -73.9442,
-  },
-  isp: "SpaceX Starlink",
-};
 const noCoordinatesBody = {
   ...searchBody,
   location: { ...searchBody.location, lat: undefined, lng: "" },
@@ -36,15 +18,6 @@ const noCoordinatesBody = {
 const mapRegion = (page: Page) => page.getByRole("region", { name: "Map" });
 const markerImage = (page: Page) =>
   mapRegion(page).getByRole("img", { name: "Location of the IP address" });
-
-async function routeTiles(page: Page) {
-  const requests: string[] = [];
-  await page.route("https://tile.openstreetmap.org/**", (route) => {
-    requests.push(new URL(route.request().url()).pathname);
-    return route.fulfill({ path: "e2e/ip-address-tracker/tile.png" });
-  });
-  return requests;
-}
 
 // verification.md의 슬리피 지도 타일 공식으로 기대값을 계산한다.
 function tilePath(lat: number, lng: number, zoom: number) {
@@ -54,12 +27,6 @@ function tilePath(lat: number, lng: number, zoom: number) {
     ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * scale,
   );
   return `/${zoom}/${x}/${y}.png`;
-}
-
-async function routeLookup(page: Page, body: object) {
-  await page.route("**/api/ip-geolocation*", (route) =>
-    route.fulfill({ json: body }),
-  );
 }
 
 async function search(page: Page, ip: string) {
@@ -139,14 +106,7 @@ test("첫 조회 위치의 확대 13 타일이 로드되고 성공 뒤 기본 �
   page,
 }) => {
   const requests = await routeTiles(page);
-  let releaseLookup!: () => void;
-  const lookupReady = new Promise<void>((resolve) => {
-    releaseLookup = resolve;
-  });
-  await page.route("**/api/ip-geolocation*", async (route) => {
-    await lookupReady;
-    await route.fulfill({ json: initialBody });
-  });
+  const releaseLookup = await holdLookup(page, initialBody);
   await page.goto("/ip-address-tracker");
   await expectLoadedTilesAtZoom(page, 2);
   requests.length = 0;
@@ -225,9 +185,7 @@ test("첫 조회가 실패하면 표식 없이 확대 2 기본 지도가 보인�
   page,
 }) => {
   await routeTiles(page);
-  await page.route("**/api/ip-geolocation*", (route) =>
-    route.fulfill({ status: 503 }),
-  );
+  await routeLookupToHttp503(page);
   await page.goto("/ip-address-tracker");
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
 

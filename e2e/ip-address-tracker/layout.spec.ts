@@ -1,20 +1,13 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import {
+  initialBody,
+  routeLookup,
+  routeLookupToHttp503,
+  routeTiles,
+} from "./network-route.ts";
 
 // 배치를 CSP와 격리한다. 보안 헤더는 별도 작업 단위에서 검증한다.
 test.use({ bypassCSP: true });
-
-const initialBody = {
-  ip: "8.8.8.8",
-  location: {
-    city: "Mountain View",
-    region: "California",
-    postalCode: "94043",
-    timezone: "-07:00",
-    lat: 37.40599,
-    lng: -122.078514,
-  },
-  isp: "Google LLC",
-};
 
 const heading = (page: Page) =>
   page.getByRole("heading", { name: "IP Address Tracker", exact: true });
@@ -101,12 +94,8 @@ async function verticalDividers(page: Page) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.route("**/api/ip-geolocation*", (route) =>
-    route.fulfill({ json: initialBody }),
-  );
-  await page.route("https://tile.openstreetmap.org/**", (route) =>
-    route.fulfill({ path: "e2e/ip-address-tracker/tile.png" }),
-  );
+  await routeLookup(page);
+  await routeTiles(page);
 });
 
 test("폭 767에서 768로 바뀌면 히어로가 모바일 배경 300px에서 데스크톱 배경 280px로 바뀐다", async ({
@@ -215,9 +204,7 @@ test("검색 버튼에 포인터를 올리면 배경색이 바뀌고 치우면 �
 test("첫 조회 실패의 다시 시도 버튼에 포인터를 올리면 배경색이 바뀐다", async ({
   page,
 }) => {
-  await page.route("**/api/ip-geolocation*", (route) =>
-    route.fulfill({ status: 503 }),
-  );
+  await routeLookupToHttp503(page);
   await page.goto("/ip-address-tracker");
   await expect(
     page
@@ -240,19 +227,15 @@ test("폭 1024에서 긴 위치 값이 열 안에서 줄바꿈하고 다른 열�
   page,
 }) => {
   await page.setViewportSize({ width: 1024, height: 800 });
-  await page.route("**/api/ip-geolocation*", (route) =>
-    route.fulfill({
-      json: {
-        ...initialBody,
-        location: {
-          ...initialBody.location,
-          city: "Brooklyn",
-          region: "New York",
-          postalCode: "10001",
-        },
-      },
-    }),
-  );
+  await routeLookup(page, {
+    ...initialBody,
+    location: {
+      ...initialBody.location,
+      city: "Brooklyn",
+      region: "New York",
+      postalCode: "10001",
+    },
+  });
   await openResult(page);
   await expectFourColumns(page);
   const location = resultCard(page)
