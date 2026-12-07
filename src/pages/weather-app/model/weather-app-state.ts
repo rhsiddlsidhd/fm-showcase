@@ -75,6 +75,68 @@ const weatherOf = (place: Place): Announcement => ({
 export const placeOf = (content: Content) =>
   content.kind === "place" ? content.place : null;
 
+const onSearchResults = (state: WeatherAppState): WeatherAppState => {
+  return {
+    ...state,
+    searchingQuery: null,
+    announcement:
+      state.weatherNotice === "onSearchResults" &&
+      state.content.kind === "place"
+        ? weatherOf(state.content.place)
+        : NONE,
+    weatherNotice:
+      state.weatherNotice === "onSearchResults" ? "none" : state.weatherNotice,
+    content:
+      state.content.kind === "noResult" ? { kind: "empty" } : state.content,
+  };
+};
+
+const onForecastLoaded = (
+  state: WeatherAppState,
+  event: Extract<WeatherAppEvent, { type: "forecastLoaded" }>,
+): WeatherAppState => {
+  // 검색이 실패한 동안 도착한 날씨는 버리고 다시 시도 때 다시 요청한다.
+  if (state.error?.kind === "search") return state;
+  if (state.content.kind !== "place") return state;
+  const weather = weatherOf(event.place);
+  const announce = state.weatherNotice === "onForecast";
+  const { announcement } = state;
+  return {
+    ...state,
+    content: { ...state.content, forecast: event.forecast },
+    weatherNotice: !announce
+      ? state.weatherNotice
+      : state.searchingQuery !== null
+        ? "onSearchResults"
+        : "none",
+    announcement:
+      announcement.kind === "loading" ||
+      (announce && announcement.kind === "none")
+        ? weather
+        : announcement,
+  };
+};
+
+const onRetried = (state: WeatherAppState): WeatherAppState => {
+  const { error, content } = state;
+  if (!error) return state;
+  const forecast = content.kind === "place" ? content.forecast : null;
+  const refetch = error.kind === "weather" || !forecast;
+  return {
+    ...state,
+    weatherNotice: refetch
+      ? "onForecast"
+      : content.kind === "place"
+        ? "onSearchResults"
+        : state.weatherNotice,
+    forecastAttempt: refetch
+      ? state.forecastAttempt + 1
+      : state.forecastAttempt,
+    retry: { query: error.query },
+    error: null,
+  };
+};
+
 export const weatherAppReducer = (
   state: WeatherAppState,
   event: WeatherAppEvent,
@@ -87,21 +149,7 @@ export const weatherAppReducer = (
         announcement: { kind: "searching" },
       };
     case "searchResults":
-      return {
-        ...state,
-        searchingQuery: null,
-        announcement:
-          state.weatherNotice === "onSearchResults" &&
-          state.content.kind === "place"
-            ? weatherOf(state.content.place)
-            : NONE,
-        weatherNotice:
-          state.weatherNotice === "onSearchResults"
-            ? "none"
-            : state.weatherNotice,
-        content:
-          state.content.kind === "noResult" ? { kind: "empty" } : state.content,
-      };
+      return onSearchResults(state);
     case "searchNoResult":
       return {
         ...state,
@@ -129,28 +177,8 @@ export const weatherAppReducer = (
         content: { kind: "place", place: event.place, forecast: null },
         announcement: { kind: "loading" },
       };
-    case "forecastLoaded": {
-      // 검색이 실패한 동안 도착한 날씨는 버리고 다시 시도 때 다시 요청한다.
-      if (state.error?.kind === "search") return state;
-      if (state.content.kind !== "place") return state;
-      const weather = weatherOf(event.place);
-      const announce = state.weatherNotice === "onForecast";
-      const { announcement } = state;
-      return {
-        ...state,
-        content: { ...state.content, forecast: event.forecast },
-        weatherNotice: !announce
-          ? state.weatherNotice
-          : state.searchingQuery !== null
-            ? "onSearchResults"
-            : "none",
-        announcement:
-          announcement.kind === "loading" ||
-          (announce && announcement.kind === "none")
-            ? weather
-            : announcement,
-      };
-    }
+    case "forecastLoaded":
+      return onForecastLoaded(state, event);
     case "forecastFailed":
       return {
         ...state,
@@ -162,24 +190,7 @@ export const weatherAppReducer = (
         searchingQuery: null,
         announcement: NONE,
       };
-    case "retried": {
-      const { error, content } = state;
-      if (!error) return state;
-      const forecast = content.kind === "place" ? content.forecast : null;
-      const refetch = error.kind === "weather" || !forecast;
-      return {
-        ...state,
-        weatherNotice: refetch
-          ? "onForecast"
-          : content.kind === "place"
-            ? "onSearchResults"
-            : state.weatherNotice,
-        forecastAttempt: refetch
-          ? state.forecastAttempt + 1
-          : state.forecastAttempt,
-        retry: { query: error.query },
-        error: null,
-      };
-    }
+    case "retried":
+      return onRetried(state);
   }
 };
