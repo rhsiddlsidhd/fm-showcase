@@ -8,6 +8,7 @@ import {
   type PersonalInfoErrors,
 } from "./PersonalInfoStep";
 import { PlanStep } from "./PlanStep";
+import { SummaryStep } from "./SummaryStep";
 
 const requiredError = "This field is required";
 
@@ -111,8 +112,12 @@ export const MultiStepForm = () => {
           {step === "add-ons" && (
             <AddOnStep selectedIds={addOnIds} onToggle={toggleAddOn} />
           )}
-          {step === "summary" && (
-            <h1 className="text-2xl font-bold lg:text-3xl">Finishing up</h1>
+          {step === "summary" && planId !== null && (
+            <SummaryStep
+              addOnIds={addOnIds}
+              billingCycle={billingCycle}
+              planId={planId}
+            />
           )}
           {step !== "summary" && (
             <Button
