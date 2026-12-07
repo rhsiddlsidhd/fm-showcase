@@ -564,6 +564,7 @@ export default defineConfig(
       "src/**/*.test.{ts,tsx}",
       ".githooks/**/*.test.ts",
       ".github/scripts/**/*.test.ts",
+      "vite/**/*.test.ts",
     ],
     plugins: { vitest },
     rules: {
