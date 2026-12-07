@@ -61,7 +61,7 @@
 | 층 | 이름 | 위치 |
 | --- | --- | --- |
 | Unit | `<대상 파일 이름>.test.ts(x)`. 대상이 `index`면 내보내는 이름(예: `routes.test.ts`) | 대상 파일 옆 |
-| Integration | `<요구사항 동작>.integration.test.ts(x)`. 라우터를 거치면 `<라우트>.<요구사항 동작>.integration.test.tsx` | 슬라이스 루트(`src/pages/<슬라이스>/`). `index.tsx`로 들어간다. 라우터를 거치면 `src/app/routes/`, `server/`는 진입 파일 옆 |
+| Integration | `<요구사항 동작>.integration.test.ts(x)`. 라우터를 거치면 `<라우트>.<요구사항 동작>.integration.test.tsx` | 슬라이스 루트(`src/pages/<슬라이스>/`). `index.tsx`가 그리는 페이지 컴포넌트로 들어간다. 라우터를 거치면 `src/app/routes/`, `server/`는 진입 파일 옆 |
 | E2E | 사용자 흐름, 또는 실제 브라우저가 필요한 이유(레이아웃, 키보드, 접근성 등) | `e2e/<슬라이스>/`. 여러 슬라이스에 걸치면 `e2e/` |
 
 - Unit의 대상은 컴포넌트나 모듈 하나다. 페이지는 Unit의 대상이 아니다.
