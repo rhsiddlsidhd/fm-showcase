@@ -1,11 +1,8 @@
 # Merge 규칙
 
-전역 `GIT.md`의 Pull Request 규칙 중 merge 방식을 덮어쓴다. 나머지는 전역 규칙을 따른다.
-
 ## 방식
 
 - 작업 브랜치 PR은 merge commit으로 합친다. squash merge와 rebase merge는 쓰지 않는다.
-- merge commit의 제목은 PR 제목을 쓴다.
 
 ## 이유
 
@@ -18,3 +15,5 @@
 ## 설정
 
 GitHub 저장소 설정에서 merge commit만 허용한다. squash merge와 rebase merge는 끈다.
+
+merge commit의 기본 제목은 `<PR 제목> (#<PR 번호>)`이고 본문은 비운다(`merge_commit_title=PR_TITLE`, `merge_commit_message=BLANK`).
