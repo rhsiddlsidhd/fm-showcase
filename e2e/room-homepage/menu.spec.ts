@@ -72,6 +72,32 @@ test.beforeEach(async ({ page }) => {
   await expect(openButton(page)).toBeVisible();
 });
 
+test("넓은 화면에서는 메뉴 열기 없이 탭 정지점 없는 네 메뉴 버튼이 보인다", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(openButton(page)).toBeHidden();
+
+  for (const label of menuLabels) {
+    const button = page.getByRole("button", { name: label, exact: true });
+    await expect(button).toBeVisible();
+    await expect(button).toHaveJSProperty("tagName", "BUTTON");
+    await expect(button).toHaveAttribute("tabindex", "-1");
+    await expect(
+      page.getByRole("link", { name: label, exact: true }),
+    ).toHaveCount(0);
+    // 버튼 조상에 별도의 탭 정지점이 생기지 않는지도 확인한다.
+    const ancestorTabStops = await button.evaluate((element) => {
+      const stops: string[] = [];
+      for (let node = element.parentElement; node; node = node.parentElement) {
+        if (node.tabIndex >= 0) stops.push(node.tagName);
+      }
+      return stops;
+    });
+    expect(ancestorTabStops).toEqual([]);
+  }
+});
+
 test("모바일 메뉴를 열면 탭 정지점 없는 네 메뉴 버튼이 표시되고 클릭해도 상태가 유지된다", async ({
   page,
 }) => {

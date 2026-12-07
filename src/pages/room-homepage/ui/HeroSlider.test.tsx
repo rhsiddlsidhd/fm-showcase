@@ -1,7 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { RoomHomepagePage } from "../index";
+import { createRef } from "react";
+import { describe, expect, it } from "vitest";
+import { HeroSlider } from "./HeroSlider";
 
 const slides = [
   {
@@ -27,39 +28,8 @@ const slides = [
   },
 ];
 
-beforeEach(() => {
-  vi.stubGlobal("innerWidth", 1440);
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn((query: string): MediaQueryList => {
-      const widthQuery = query.match(
-        /\((min|max)-width:\s*(\d+(?:\.\d+)?)(px|rem)\)/,
-      );
-      const width = widthQuery
-        ? Number(widthQuery[2]) * (widthQuery[3] === "rem" ? 16 : 1)
-        : 0;
-
-      return {
-        matches: widthQuery
-          ? widthQuery[1] === "min"
-            ? 1440 >= width
-            : 1440 <= width
-          : false,
-        media: query,
-        onchange: null,
-        addListener: vi.fn(),
-        removeListener: vi.fn(),
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        dispatchEvent: vi.fn(() => true),
-      };
-    }),
-  );
-});
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
+const renderSlider = () =>
+  render(<HeroSlider previousButtonRef={createRef()}>{null}</HeroSlider>);
 
 const expectSlide = (index: number) => {
   const slide = slides[index];
@@ -98,10 +68,10 @@ const expectSlide = (index: number) => {
   );
 };
 
-describe("Room 홈페이지 슬라이드 탐색", () => {
+describe("슬라이드 탐색", () => {
   it("다음을 누를 때 둘째와 셋째 소개의 제목, 원본 설명, 이미지 쌍이 차례로 함께 보인다", async () => {
     const user = userEvent.setup();
-    render(<RoomHomepagePage />);
+    renderSlider();
     expectSlide(0);
 
     await user.click(screen.getByRole("button", { name: "다음 슬라이드" }));
@@ -113,7 +83,7 @@ describe("Room 홈페이지 슬라이드 탐색", () => {
 
   it("셋째 소개에서 이전을 누를 때 둘째와 첫째 소개의 제목, 원본 설명, 이미지 쌍이 차례로 함께 보인다", async () => {
     const user = userEvent.setup();
-    render(<RoomHomepagePage />);
+    renderSlider();
     await user.click(screen.getByRole("button", { name: "다음 슬라이드" }));
     await user.click(screen.getByRole("button", { name: "다음 슬라이드" }));
     expectSlide(2);
@@ -127,7 +97,7 @@ describe("Room 홈페이지 슬라이드 탐색", () => {
 
   it("첫째 소개에서 이전을 누르면 셋째 소개의 제목, 원본 설명, 이미지 쌍으로 순환한다", async () => {
     const user = userEvent.setup();
-    render(<RoomHomepagePage />);
+    renderSlider();
     expectSlide(0);
 
     await user.click(screen.getByRole("button", { name: "이전 슬라이드" }));
@@ -137,7 +107,7 @@ describe("Room 홈페이지 슬라이드 탐색", () => {
 
   it("셋째 소개에서 다음을 누르면 첫째 소개의 제목, 원본 설명, 이미지 쌍으로 순환한다", async () => {
     const user = userEvent.setup();
-    render(<RoomHomepagePage />);
+    renderSlider();
     await user.click(screen.getByRole("button", { name: "다음 슬라이드" }));
     await user.click(screen.getByRole("button", { name: "다음 슬라이드" }));
     expectSlide(2);
@@ -149,7 +119,7 @@ describe("Room 홈페이지 슬라이드 탐색", () => {
 
   it("처음 비어 있는 하나의 상태 알림 영역이 유지되며 바뀐 소개의 제목과 순서를 알린다", async () => {
     const user = userEvent.setup();
-    render(<RoomHomepagePage />);
+    renderSlider();
     const status = screen.getByRole("status");
     expect(status).toBeEmptyDOMElement();
 

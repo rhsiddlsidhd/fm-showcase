@@ -5,6 +5,8 @@ const titles = [
   "We are available all across the globe",
   "Manufactured with the best materials",
 ] as const;
+const aboutDescription =
+  "Our multifunctional collection blends design and function to suit your individual taste. Make each room unique, or pick a cohesive theme that best express your interests and what inspires you. Find the furniture pieces you need, from traditional to contemporary styles or anything in between. Product specialists are available to help you create your dream space.";
 const widths = [320, 375, 767, 768, 1440];
 const hero = (page: Page) => page.locator('img[src*="-image-hero-"]');
 const darkPhoto = (page: Page) =>
@@ -189,6 +191,21 @@ for (const [index, title] of titles.entries()) {
     }
   });
 }
+
+test("About our furniture 제목과 원본 가구 소개 본문이 보인다", async ({
+  page,
+}) => {
+  await page.goto("/room-homepage");
+
+  await expect(
+    page.getByRole("heading", {
+      level: 2,
+      name: "About our furniture",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(page.getByText(aboutDescription, { exact: true })).toBeVisible();
+});
 
 test("모바일과 데스크톱에서 어두운 실내와 밝은 의자 원본 사진이 로드되어 보인다", async ({
   page,
