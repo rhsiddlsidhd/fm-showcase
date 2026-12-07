@@ -68,11 +68,14 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/room-homepage");
 });
 
-test("홈페이지 주소로 직접 들어가면 첫 대표 이미지와 소개, Shop now 문구가 보인다", async ({
+test("홈페이지 주소로 직접 들어가면 첫 대표 이미지와 소개, Shop now 문구가 보이고 메뉴 열기 버튼은 숨겨진다", async ({
   page,
 }) => {
   await expectSlide(page, firstSlide);
   await expect(page.getByText(/^shop now$/i)).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "메뉴 열기", exact: true }),
+  ).toBeHidden();
   await expect(page).toHaveURL(/\/room-homepage$/);
 });
 
