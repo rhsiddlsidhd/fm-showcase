@@ -1,0 +1,81 @@
+import { useId } from "react";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/shared/ui/field";
+import { Input } from "@/shared/ui/input";
+
+const fields = [
+  {
+    name: "name",
+    label: "Name",
+    type: "text",
+    autoComplete: "name",
+    placeholder: "e.g. Stephen King",
+  },
+  {
+    name: "email",
+    label: "Email Address",
+    type: "email",
+    autoComplete: "email",
+    placeholder: "e.g. stephenking@lorem.com",
+  },
+  {
+    name: "phone",
+    label: "Phone Number",
+    type: "tel",
+    autoComplete: "tel",
+    placeholder: "e.g. +1 234 567 890",
+  },
+] as const;
+
+type FieldName = (typeof fields)[number]["name"];
+export type PersonalInfo = Record<FieldName, string>;
+export type PersonalInfoErrors = Partial<PersonalInfo>;
+
+type PersonalInfoStepProps = {
+  values: PersonalInfo;
+  errors: PersonalInfoErrors;
+  onChange: (name: FieldName, value: string) => void;
+};
+
+export const PersonalInfoStep = ({
+  values,
+  errors,
+  onChange,
+}: PersonalInfoStepProps) => {
+  const id = useId();
+
+  return (
+    <FieldGroup className="gap-4 lg:gap-6">
+      {fields.map(({ name, label, type, autoComplete, placeholder }) => {
+        const inputId = `${id}-${name}`;
+        const errorId = `${inputId}-error`;
+        const error = errors[name];
+
+        return (
+          <Field key={name} className="gap-1 lg:gap-2">
+            <div className="flex flex-wrap justify-between gap-x-3">
+              <FieldLabel htmlFor={inputId}>{label}</FieldLabel>
+              {error && (
+                <FieldError id={errorId} className="font-bold">
+                  {error}
+                </FieldError>
+              )}
+            </div>
+            <Input
+              aria-describedby={error ? errorId : undefined}
+              aria-invalid={error ? true : undefined}
+              autoComplete={autoComplete}
+              className="rounded-lg font-medium shadow-none lg:h-12 lg:px-4"
+              id={inputId}
+              name={name}
+              placeholder={placeholder}
+              required
+              type={type}
+              value={values[name]}
+              onChange={(event) => onChange(name, event.currentTarget.value)}
+            />
+          </Field>
+        );
+      })}
+    </FieldGroup>
+  );
+};
