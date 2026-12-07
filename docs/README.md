@@ -20,7 +20,8 @@
 | 이유, 트레이드오프, 선택 기준                              | 실행 명령, 스크립트 표 (`package.json`)                    |
 | 예외와 "이 경우엔 이렇게 판단한다"                         | 버전, 의존성 목록 (`package.json`)                         |
 | 설정과 검증 코드로 판정되지 않는 규칙                      | 판정 규칙의 나열 (`steiger.config.js`, `eslint.config.js`, `stylelint.config.js`) |
-| 저장소 파일로 확인되지 않는 설정 (예: GitHub 저장소 설정)  | CI 단계 (`.github/workflows/ci.yml`)                       |
 | 어디에 둘지 정하는 구조의 의미 (예: 레이어별 역할)         | 디렉토리 목록 그 자체                                      |
+| | CI 단계 (`.github/workflows/ci.yml`) |
+| | GitHub 저장소 설정 (`gh api`, `gh label list`) |
 
 설정과 검증 코드가 판정하는 규칙은 쓰지 않고, 판정하는 파일을 가리키지도 않는다. 그 규칙의 이유와 판정하지 않는 범위는 쓴다([ADR 0020](../adr/0020-docs-omit-rules-judged-by-code.md)).
