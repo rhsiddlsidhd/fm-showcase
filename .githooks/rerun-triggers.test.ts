@@ -37,8 +37,6 @@ describe("vitest forceRerunTriggers", () => {
   it.each([
     ".githooks/index.ts",
     ".githooks/pre-push",
-    "public/room-homepage/logo.svg",
-    "src/shared/test/fixtures/a/b.json",
     "package-lock.json",
     "package.json",
     "vite.config.ts",

@@ -64,8 +64,6 @@ export default defineConfig(({ mode }) => ({
     forceRerunTriggers: [
       ...configDefaults.forceRerunTriggers,
       "**/.githooks/**",
-      "**/public/**",
-      "**/src/shared/test/fixtures/**",
       "**/package-lock.json",
     ],
     globals: true,
