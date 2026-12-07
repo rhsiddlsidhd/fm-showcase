@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { useState, type SubmitEvent } from "react";
 import { Button } from "@/shared/ui/button";
 import {
@@ -16,16 +17,17 @@ import {
 } from "./PersonalInfoStep";
 import { PlanStep } from "./PlanStep";
 import { SummaryStep } from "./SummaryStep";
+import { ThankYouStep } from "./ThankYouStep";
 
 const requiredError = "This field is required";
 
-type Step = "personal-info" | "plan" | "add-ons" | "summary";
+type Step = "personal-info" | "plan" | "add-ons" | "summary" | "complete";
 
 const previousSteps = {
   plan: "personal-info",
   "add-ons": "plan",
   summary: "add-ons",
-} satisfies Record<Exclude<Step, "personal-info">, Step>;
+} satisfies Record<Exclude<Step, "personal-info" | "complete">, Step>;
 
 export const MultiStepForm = () => {
   const [personalInfo, setPersonalInfo] = useState<PersonalInfo>({
@@ -43,7 +45,11 @@ export const MultiStepForm = () => {
   const [previousSummaryTotal, setPreviousSummaryTotal] = useState<
     string | null
   >(null);
-  const previousStep = step === "personal-info" ? null : previousSteps[step];
+  const isSummary = step === "summary";
+  const previousStep =
+    step === "personal-info" || step === "complete"
+      ? null
+      : previousSteps[step];
 
   function submitPersonalInfo(event: SubmitEvent<HTMLFormElement>) {
     const email = event.currentTarget.elements.namedItem("email");
@@ -77,6 +83,9 @@ export const MultiStepForm = () => {
         break;
       case "add-ons":
         openSummary();
+        break;
+      case "summary":
+        setStep("complete");
         break;
     }
   }
@@ -166,7 +175,7 @@ export const MultiStepForm = () => {
               onToggle={toggleAddOn}
             />
           )}
-          {step === "summary" && planId !== null && (
+          {isSummary && planId !== null && (
             <SummaryStep
               addOnIds={addOnIds}
               billingCycle={billingCycle}
@@ -174,26 +183,34 @@ export const MultiStepForm = () => {
               onChangePlan={() => setStep("plan")}
             />
           )}
-          <div className="flex items-center gap-4">
-            {previousStep && (
+          {step === "complete" ? (
+            <ThankYouStep />
+          ) : (
+            <div className="flex items-center gap-4">
+              {previousStep && (
+                <Button
+                  className="h-10 px-0 text-muted-foreground hover:bg-transparent hover:text-foreground lg:h-12 lg:text-base"
+                  type="button"
+                  variant="ghost"
+                  onClick={() => setStep(previousStep)}
+                >
+                  Go Back
+                </Button>
+              )}
               <Button
-                className="h-10 px-0 text-muted-foreground hover:bg-transparent hover:text-foreground lg:h-12 lg:text-base"
-                type="button"
-                variant="ghost"
-                onClick={() => setStep(previousStep)}
-              >
-                Go Back
-              </Button>
-            )}
-            {step !== "summary" && (
-              <Button
-                className="ml-auto h-10 px-4 hover:bg-(--next-hover) lg:h-12 lg:px-6 lg:text-base"
+                className={cn(
+                  "ml-auto h-10 px-4 lg:h-12 lg:px-6 lg:text-base",
+                  isSummary
+                    ? "hover:bg-(--confirm-hover)"
+                    : "hover:bg-(--next-hover)",
+                )}
                 type="submit"
+                variant={isSummary ? "secondary" : "default"}
               >
-                Next Step
+                {isSummary ? "Confirm" : "Next Step"}
               </Button>
-            )}
-          </div>
+            </div>
+          )}
         </form>
       </div>
     </div>
