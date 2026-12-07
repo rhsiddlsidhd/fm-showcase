@@ -1,0 +1,24 @@
+name: PR title
+
+# merge commit은 GitHub가 PR 제목으로 만들어 로컬 commit-msg 훅을 거치지 않는다(adr/0021-git-merge-commit-title-from-english-pr-title.md).
+# 제목만 고친 경우에도 다시 판정하도록 edited를 받는다. ci.yml에 넣으면 본문 수정에도 전체 검증이 돈다.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  pr-title:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.17.0
+      # PR 제목은 셸에 직접 넣지 않고 환경변수로 넘긴다.
+      - run: node .github/scripts/pr-title/index.ts
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}

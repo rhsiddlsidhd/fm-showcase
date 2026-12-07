@@ -2,7 +2,6 @@
 
 ## 언어
 
-- 제목은 merge commit 제목이 되므로 커밋 메시지와 같은 규칙으로 영어로 쓴다([ADR 0021](../../adr/0021-git-merge-commit-title-from-english-pr-title.md)).
 - 본문은 한국어로 쓴다. 섹션 제목은 템플릿의 영어 그대로 둔다.
 - 명령어, 경로, 식별자는 번역하지 않고 그대로 쓴다.
 
