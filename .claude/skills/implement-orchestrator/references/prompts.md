@@ -2,7 +2,7 @@
 
 오케스트레이터는 호출마다 **공통 블록 + 해당 에이전트 블록**을 이어 붙이고 `{...}`를 채워 프롬프트를 만든다. 보고서 형식은 경로로 넘기지 않고 프롬프트에 그대로 넣는다. 에이전트가 이 파일을 읽지 않아도 지킬 수 있게 하기 위해서다.
 
-`{확인 명령}`은 오케스트레이터가 SKILL.md 「구현 확인 명령」 기준으로 `package.json` scripts에서 고른 목록으로 채운다. test-engineer에게는 정적 검사와 이번 작업 단위 테스트, executor·code-simplifier에게는 E2E를 뺀 전부(E2E 층 작업 단위는 E2E 포함), verifier에게는 E2E까지 전부를 넘긴다.
+`{확인 명령}`은 오케스트레이터가 SKILL.md 「구현 확인 명령」 기준으로 `package.json` scripts에서 고른 목록으로 채운다. test-engineer에게는 정적 검사와 이번 작업 단위 테스트, executor·code-simplifier에게는 E2E를 뺀 전부(E2E 층 작업 단위는 E2E 포함), verifier에게는 E2E까지 전부를 넘긴다. `codex exec`로 부르는 verifier는 [`roles.md`](roles.md)의 「종합 검증」대로 채운다.
 
 에이전트 블록의 "omc 기본 지침보다 우선" 항목은 omc 5.7.5 에이전트 정의 중 이 저장소와 충돌하는 부분을 덮어쓴다. omc를 업데이트하면 해당 에이전트 정의를 다시 읽고 이 항목이 여전히 맞는지 확인한다.
 
@@ -189,7 +189,7 @@
 
 - 역할 한 줄: 이번 실행의 테스트와 구현이 요구사항을 충족하는지 독립적으로 검증한다
 - 문서 인덱스: `AGENTS.md` Context 표에서 이 검증 작업에 해당하는 인덱스
-- 수정 가능 경로: 없음(쓰기 도구 없음)
+- 수정 가능 경로: 없음
 - 참조 파일: 요구사항서·검증 문서 경로, `_workspace/00_plan.md`, `_workspace/mapping.md`, 이번 실행의 커밋 목록
 - 판정 값: `PASS`, `FAIL_TEST`, `FAIL_IMPL`, `FAIL_SPEC`
 
