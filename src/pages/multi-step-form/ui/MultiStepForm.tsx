@@ -1,6 +1,7 @@
 import { useState, type SubmitEvent } from "react";
 import { Button } from "@/shared/ui/button";
-import type { BillingCycle, PlanId } from "../model/catalog";
+import type { AddOnId, BillingCycle, PlanId } from "../model/catalog";
+import { AddOnStep } from "./AddOnStep";
 import {
   PersonalInfoStep,
   type PersonalInfo,
@@ -10,6 +11,8 @@ import { PlanStep } from "./PlanStep";
 
 const requiredError = "This field is required";
 
+type Step = "personal-info" | "plan" | "add-ons" | "summary";
+
 export const MultiStepForm = () => {
   const [personalInfo, setPersonalInfo] = useState<PersonalInfo>({
     name: "",
@@ -17,13 +20,13 @@ export const MultiStepForm = () => {
     phone: "",
   });
   const [errors, setErrors] = useState<PersonalInfoErrors>({});
-  const [isPlanStep, setIsPlanStep] = useState(false);
+  const [step, setStep] = useState<Step>("personal-info");
   const [planId, setPlanId] = useState<PlanId | null>(null);
   const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly");
   const [showPlanError, setShowPlanError] = useState(false);
+  const [addOnIds, setAddOnIds] = useState<AddOnId[]>([]);
 
   function submitPersonalInfo(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
     const email = event.currentTarget.elements.namedItem("email");
     const nextErrors: PersonalInfoErrors = {};
 
@@ -39,34 +42,39 @@ export const MultiStepForm = () => {
     }
 
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length === 0) setIsPlanStep(true);
+    if (Object.keys(nextErrors).length === 0) setStep("plan");
   }
 
-  function submitPlan(event: SubmitEvent<HTMLFormElement>) {
+  function submitStep(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    setShowPlanError(planId === null);
+
+    switch (step) {
+      case "personal-info":
+        submitPersonalInfo(event);
+        break;
+      case "plan":
+        if (planId === null) setShowPlanError(true);
+        else setStep("add-ons");
+        break;
+      case "add-ons":
+        setStep("summary");
+        break;
+    }
+  }
+
+  function toggleAddOn(addOnId: AddOnId) {
+    setAddOnIds((previous) =>
+      previous.includes(addOnId)
+        ? previous.filter((id) => id !== addOnId)
+        : [...previous, addOnId],
+    );
   }
 
   return (
     <div className="theme-multi-step-form min-h-dvh bg-background font-sans text-base text-foreground">
       <div className="mx-auto w-full max-w-(--content-width) p-(--mobile-gutter)">
-        <form
-          className="flex flex-col gap-6"
-          noValidate
-          onSubmit={isPlanStep ? submitPlan : submitPersonalInfo}
-        >
-          {isPlanStep ? (
-            <PlanStep
-              billingCycle={billingCycle}
-              planId={planId}
-              showPlanError={showPlanError}
-              onBillingCycleChange={setBillingCycle}
-              onPlanChange={(nextPlanId) => {
-                setPlanId(nextPlanId);
-                setShowPlanError(false);
-              }}
-            />
-          ) : (
+        <form className="flex flex-col gap-6" noValidate onSubmit={submitStep}>
+          {step === "personal-info" && (
             <>
               <header>
                 <h1 className="text-2xl font-bold lg:text-3xl">
@@ -88,12 +96,32 @@ export const MultiStepForm = () => {
               />
             </>
           )}
-          <Button
-            className="h-10 self-end px-4 hover:bg-(--next-hover) lg:h-12 lg:px-6 lg:text-base"
-            type="submit"
-          >
-            Next Step
-          </Button>
+          {step === "plan" && (
+            <PlanStep
+              billingCycle={billingCycle}
+              planId={planId}
+              showPlanError={showPlanError}
+              onBillingCycleChange={setBillingCycle}
+              onPlanChange={(nextPlanId) => {
+                setPlanId(nextPlanId);
+                setShowPlanError(false);
+              }}
+            />
+          )}
+          {step === "add-ons" && (
+            <AddOnStep selectedIds={addOnIds} onToggle={toggleAddOn} />
+          )}
+          {step === "summary" && (
+            <h1 className="text-2xl font-bold lg:text-3xl">Finishing up</h1>
+          )}
+          {step !== "summary" && (
+            <Button
+              className="h-10 self-end px-4 hover:bg-(--next-hover) lg:h-12 lg:px-6 lg:text-base"
+              type="submit"
+            >
+              Next Step
+            </Button>
+          )}
         </form>
       </div>
     </div>
