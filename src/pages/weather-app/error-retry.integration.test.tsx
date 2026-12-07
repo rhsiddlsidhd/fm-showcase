@@ -638,7 +638,7 @@ describe("오류 화면과 Retry", () => {
   });
 });
 
-describe("응답 순서가 바뀐 오류", () => {
+describe("검색 실패 중 진행 중이던 날씨 요청", () => {
   const server = setupTestServer();
 
   const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
