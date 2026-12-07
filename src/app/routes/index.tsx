@@ -41,6 +41,12 @@ export const routes: RouteObject[] = [
         .IpAddressTrackerPage,
     }),
   },
+  {
+    path: "/multi-step-form",
+    lazy: async () => ({
+      Component: (await import("@/pages/multi-step-form")).MultiStepFormPage,
+    }),
+  },
 ];
 
 export const router = createBrowserRouter(routes);
