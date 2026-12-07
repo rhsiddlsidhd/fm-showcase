@@ -4,11 +4,9 @@
 
 ## 산출 위치
 
-자산은 `public/<슬라이스>/`에 두고 루트 기준 절대경로(예: `/weather-app/images/icon-search.svg`)를 보간 없는 완전한 문자열로 참조한다. 어긋나면 `src/shared/test/static-assets.test.ts`가 실패한다.
+자산은 `public/<슬라이스>/`에 두고 루트 기준 절대경로(예: `/weather-app/images/icon-search.svg`)로 참조한다.
 
 - 슬라이스로 네임스페이싱해 챌린지끼리 파일 이름이 겹쳐도 충돌하지 않게 한다.
-- 완전한 문자열로 쓰는 이유는 검사가 보간한 경로가 가리키는 파일을 판정할 수 없기 때문이다.
-- 슬라이스 안의 다른 파일을 가리키는 실수는 이 검사가 아니라 경로 문자열 테스트가 잡는다.
 - 경로를 상수로 모을지, 어느 파일에 둘지는 슬라이스가 정한다. 편의 수단이라 규칙으로 두지 않는다.
 - CSS 배경 이미지는 다른 스타일 값처럼 [값 배치](theme.md#값-배치)에 따라 둔다. 일회성이면 컴포넌트의 arbitrary value(`bg-[url(/weather-app/images/bg-today-small.svg)]`)로 쓴다.
 - 테스트는 경로 문자열로 검증한다. 이유는 [작성 규칙](../testing/test-policy.md#작성-규칙)에 있다. 슬라이스 `ui/assets`의 import 금지는 `eslint.config.js`가 판정한다.

@@ -34,22 +34,41 @@ export default defineConfig(({ mode }) => ({
   },
   preview: { headers: deployedHeaders },
   test: {
-    environment: "jsdom",
-    // E2E는 Playwright가 실행한다.
-    exclude: [...configDefaults.exclude, "e2e/**"],
+    // 테스트 정책은 app에만 적용한다. devtools는 앱 밖에서 개발을 돕는 코드다(docs/testing/test-policy.md#적용-범위).
+    // E2E는 Playwright가 실행하므로 어느 프로젝트에도 넣지 않는다.
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "app",
+          include: ["src/**/*.test.{ts,tsx}", "server/**/*.test.ts"],
+          environment: "jsdom",
+          setupFiles: ["./src/shared/test/setup.ts"],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "devtools",
+          include: [
+            ".githooks/**/*.test.ts",
+            ".github/scripts/**/*.test.ts",
+            "vite/**/*.test.ts",
+          ],
+          environment: "node",
+        },
+      },
+    ],
     // 이 경로가 바뀌면 --changed 가 관련 테스트 대신 전체를 돌린다. import 로 추적되지 않는
     // 의존이라서다. 패턴은 절대 경로와 대조하므로 **/ 로 시작한다(docs/git/hooks.md).
     forceRerunTriggers: [
       ...configDefaults.forceRerunTriggers,
       "**/.githooks/**",
-      "**/public/**",
-      "**/src/shared/test/fixtures/**",
       "**/package-lock.json",
     ],
     globals: true,
     // jsdom 통합 테스트는 하나에 1초 안팎이지만, 여러 파일을 병렬로 돌리면 기본값(5초)을 넘긴다.
     // 멈춘 테스트는 여전히 이 시간 안에 실패한다.
     testTimeout: 15_000,
-    setupFiles: ["./src/shared/test/setup.ts"],
   },
 }));
