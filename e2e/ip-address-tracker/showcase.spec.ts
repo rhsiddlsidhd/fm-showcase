@@ -1,29 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { routeLookup, routeTiles } from "./network-route.ts";
 
 // 카드의 부유 애니메이션은 검증 대상이 아니다. 움직임이 없는 상태에서 링크를 누른다.
 test.use({ reducedMotion: "reduce" });
 
 test.beforeEach(async ({ page }) => {
-  // api-spec.md의 IPv4 예시 중 페이지가 사용하는 필드만 응답한다.
-  await page.route("**/api/ip-geolocation*", (route) =>
-    route.fulfill({
-      json: {
-        ip: "8.8.8.8",
-        location: {
-          region: "California",
-          city: "Mountain View",
-          lat: 37.40599,
-          lng: -122.078514,
-          postalCode: "94043",
-          timezone: "-07:00",
-        },
-        isp: "Google LLC",
-      },
-    }),
-  );
-  await page.route("https://tile.openstreetmap.org/**", (route) =>
-    route.fulfill({ path: "e2e/ip-address-tracker/tile.png" }),
-  );
+  await routeLookup(page);
+  await routeTiles(page);
 });
 
 test("쇼케이스에 IP Address Tracker 카드가 난이도·기술 태그·한 문장 설명과 함께 보인다", async ({

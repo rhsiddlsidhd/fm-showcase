@@ -1,18 +1,18 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { beforeAll, describe, expect, it } from "vitest";
-import { loadInitialLookup } from "../api/lookup";
-import type { IpifyResponse } from "../model/lookup-result";
+import { loadInitialLookup } from "./api/lookup";
+import type { IpifyResponse } from "./model/lookup-result";
 import { setupTestServer } from "@/shared/test";
-import { IpAddressTracker } from "./IpAddressTracker";
+import { IpAddressTracker } from "./ui/IpAddressTracker";
 
 const server = setupTestServer();
 
 // 지도 모듈(LeafletMap)은 lazy로 받는다. 첫 조회를 붙잡아 둔 채 지도를 기다리는 테스트가 모듈 로딩 시간
 // 때문에 요청 시간 제한(REQUEST_TIMEOUT_MS)을 넘기지 않도록 미리 받아 둔다.
 beforeAll(async () => {
-  await import("./LeafletMap");
+  await import("./ui/LeafletMap");
 }, 30_000);
 const LOOKUP_URL = "/api/ip-geolocation";
 const MARKER_NAME = "Location of the IP address";

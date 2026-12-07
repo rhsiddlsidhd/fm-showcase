@@ -1,14 +1,14 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it, vi } from "vitest";
-import { loadInitialLookup } from "../api/lookup";
-import type { IpifyResponse } from "../model/lookup-result";
+import { loadInitialLookup } from "./api/lookup";
+import type { IpifyResponse } from "./model/lookup-result";
 import { setupTestServer } from "@/shared/test";
-import { IpAddressTracker } from "./IpAddressTracker";
+import { IpAddressTracker } from "./ui/IpAddressTracker";
 
 // 지도 모듈(LeafletMap)을 받지 못한 경우(배포 교체로 청크가 사라졌거나 네트워크 오류)를 흉내 낸다.
-vi.mock("./LeafletMap", () => {
+vi.mock("./ui/LeafletMap", () => {
   throw new Error("Failed to fetch dynamically imported module");
 });
 
