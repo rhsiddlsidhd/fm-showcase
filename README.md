@@ -1,6 +1,6 @@
 # FM Showcase
 
-Frontend Mentor 챌린지 구현물을 모은 단일 페이지 쇼케이스. 챌린지 카드를 누르면 그 챌린지의 구현 화면으로 이동한다. 지금까지 구현한 챌린지는 Room homepage와 Weather app이다.
+Frontend Mentor 챌린지 구현물을 모은 단일 페이지 쇼케이스. 챌린지 카드를 누르면 그 챌린지의 구현 화면으로 이동한다.
 
 이 프로젝트의 목적은 사이트 자체보다, AI가 작성한 코드를 신뢰할 근거를 구조로 갖추는 데 있다. OMC(oh-my-claudecode, Claude Code용 플러그인)를 만들지 않고 가져다 쓰되, 그 위에 결정론적 구조를 얹어 AI의 비결정성을 통제하고, 통제가 작동했다는 근거를 저장소에 남긴다. 사이트는 그 통제 아래 만든 수단이자 결과물이다. 주요 결정과 이유는 [`adr/`](adr/)에 있다.
 
@@ -76,20 +76,7 @@ npx playwright install chromium firefox webkit
 
 ### 스크립트
 
-| 명령                   | 용도                                                                                                  |
-| ---------------------- | ----------------------------------------------------------------------------------------------------- |
-| `npm run dev`          | 개발 서버                                                                                             |
-| `npm run build`        | 타입 검사 후 프로덕션 빌드                                                                            |
-| `npm run preview`      | 빌드 결과 미리 보기                                                                                   |
-| `npm run test`         | 테스트를 한 번 실행                                                                                   |
-| `npm run test:changed` | `origin/main`에서 갈라진 뒤 바뀐 파일에 관련된 테스트 실행. 승격 경로가 바뀌면 전체 (pre-push가 쓴다) |
-| `npm run test:e2e`     | 빌드한 앱을 띄워 Playwright E2E 테스트를 실행                                                         |
-| `npm run typecheck`    | 앱과 스크립트의 타입 검사                                                                             |
-| `npm run lint`         | ESLint                                                                                                |
-| `npm run lint:fsd`     | Steiger. FSD 디렉토리 구조 검사 ([아키텍처](docs/architecture/README.md))                             |
-| `npm run lint:css`     | Stylelint. 슬라이스의 CSS 파일 검사                                                                   |
-| `npm run format`       | Prettier로 파일을 고친다                                                                              |
-| `npm run format:check` | Prettier 검사. 파일을 고치지 않는다 (CI가 쓴다)                                                       |
+명령 목록은 `package.json`의 `scripts`에 있다.
 
 ## 환경 변수
 
