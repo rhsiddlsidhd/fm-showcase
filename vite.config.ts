@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { configDefaults, defineConfig } from "vitest/config";
 import { swapShowcaseRegistry } from "./vite/swap-showcase-registry.ts";
+import { vercelFunctionsDev } from "./vite/vercel-functions-dev.ts";
 
 // 배포(Vercel)의 응답 헤더를 preview 서버에도 그대로 붙인다.
 // E2E가 빌드 결과를 preview로 띄우므로, 보안 정책 때문에 화면이 깨지면 E2E가 잡는다.
@@ -23,6 +24,7 @@ const deployedHeaders = Object.fromEntries(
 export default defineConfig(({ mode }) => ({
   plugins: [
     ...(mode === "e2e" ? [swapShowcaseRegistry()] : []),
+    vercelFunctionsDev(),
     react(),
     babel({ presets: [reactCompilerPreset()] }),
     tailwindcss(),
