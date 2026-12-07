@@ -13,6 +13,7 @@
     ".githooks/*.ts",
     ".github/scripts",
     "e2e",
+    "vite",
     "vite.config.ts",
     "playwright.config.ts"
   ]
