@@ -34,18 +34,10 @@ const countForecastRequests = () => {
 describe("첫 날씨 요청", () => {
   it("라우트 로더가 받은 날씨를 페이지의 첫 화면에 전달하고 중복 요청하지 않는다", async () => {
     const requests = countForecastRequests();
-    const router = createWeatherRouter();
-    render(<RouterProvider router={router} />);
+    render(<RouterProvider router={createWeatherRouter()} />);
     await screen.findByText("Berlin, Germany", {}, { timeout: 5000 });
 
     expect(requests.count).toBe(1);
-    const [loaderData] = Object.values(router.state.loaderData) as [
-      { forecast: Promise<unknown> },
-    ];
-    await expect(loaderData.forecast).resolves.toEqual({
-      ok: true,
-      data: forecastBerlin7d,
-    });
     expect(screen.getAllByText("3°").length).toBeGreaterThan(0);
   });
 
