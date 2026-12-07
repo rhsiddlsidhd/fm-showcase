@@ -1,9 +1,23 @@
+import {
+  addOns,
+  plans,
+  type AddOnId,
+  type BillingCycle,
+  type PlanId,
+} from "./catalog";
+
 type TotalSelection = {
-  planId: "arcade" | "advanced" | "pro";
-  billingCycle: "monthly" | "yearly";
-  addOnIds: readonly (
-    "online-service" | "larger-storage" | "customizable-profile"
-  )[];
+  planId: PlanId;
+  billingCycle: BillingCycle;
+  addOnIds: readonly AddOnId[];
 };
 
-export const calculateTotal: (selection: TotalSelection) => number = () => 0;
+export const calculateTotal = ({
+  planId,
+  billingCycle,
+  addOnIds,
+}: TotalSelection): number =>
+  addOnIds.reduce(
+    (total, id) => total + addOns[id][billingCycle],
+    plans[planId][billingCycle],
+  );
