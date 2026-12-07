@@ -67,7 +67,7 @@ FSD의 레이어 6개와 이 저장소에서의 적용이다. 공통 원칙은 [
 페이지 컴포넌트는 `index.tsx`에 직접 정의하고 `ui/`의 컴포넌트를 배치만 한다.
 
 - 정적 값(상수, import한 데이터)과 `useLoaderData`로 받은 라우트 데이터를 props로 넘기는 것은 배치다.
-- 이벤트, 조건부 표시, 값 가공을 두지 않는다. 필요해지면 `ui/`의 동작 컴포넌트로 내린다. `useLoaderData`를 제외한 상태 훅 호출, 이벤트, 조건부 표시는 `eslint.config.js`가 판정한다.
+- 이벤트, 조건부 표시, 값 가공을 두지 않는다. 필요해지면 `ui/`의 동작 컴포넌트로 내린다.
 
 예:
 
@@ -125,14 +125,6 @@ src/pages/weather-app/
 > This layer forms a foundation for the rest of the app. It's a place to create connections with the external world, for example, backends, third-party libraries, the environment.
 
 관용 세그먼트: `api`, `ui`, `lib`, `config`, `routes`, `i18n`.
-
-이 저장소에 들어가는 것:
-
-| 세그먼트 | 내용 |
-| -------- | ---- |
-| `ui` | shadcn 복사본 |
-| `test` | 전역 테스트 준비 코드 |
-| `routes` | 라우트 상수·패턴 |
 
 - `shared/ui`와 `shared/lib`의 index 규칙은 [public API](./segments.md#public-api)에 있다.
 - `lib`는 잡동사니가 아니다. 각 폴더는 하나의 관심사를 가진다.
