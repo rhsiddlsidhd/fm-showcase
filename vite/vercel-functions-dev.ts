@@ -11,7 +11,7 @@ import {
 
 // 배포(Vercel)는 루트 api/의 파일을 함수로 실행하지만 Vite 개발 서버는 실행하지 않는다.
 // 개발 서버에서도 /api/<이름> 요청을 api/<이름>.ts의 default export { fetch }로 처리한다.
-// vercel dev, Nitro, MSW를 쓰지 않은 이유는 docs/spec/adr/에 있다.
+// vercel dev, Nitro, MSW를 쓰지 않은 이유는 adr/0019-local-functions-vite-dev-middleware.md에 있다.
 
 type FetchHandler = {
   fetch: (request: Request) => Response | Promise<Response>;

@@ -15,8 +15,7 @@
 - 함수는 정해 둔 외부 API 주소만 호출한다. 요청받은 주소를 그대로 호출하면 누구나 우리 키로 아무 곳이나 부르는 열린 중계가 된다.
 - 외부 API 실패는 호출부에 실패 응답으로 전달하고, 응답에 비밀값을 포함하지 않는다.
 - 키는 Vercel 환경 변수에 둔다. 이름에 `VITE_` 접두사를 붙이지 않는다. 붙이면 Vite가 값을 빌드 산출물에 넣는다.
-- 로컬에서는 `vercel dev`로 앱과 함수를 함께 띄운다. Vite 개발 서버는 함수를 실행하지 않는다.
-- `vercel dev`는 처음 한 번 사람이 Vercel 로그인과 프로젝트 연결을 해야 한다. 에이전트는 이 단계를 대신하지 않고 사용자에게 요청한다.
+- 로컬에서는 Vite 개발 서버(`npm run dev`)가 [`vite/vercel-functions-dev.ts`](../../vite/vercel-functions-dev.ts) 플러그인으로 `/api/<이름>` 요청을 `api/<이름>.ts`에 넘긴다([ADR 0019](../../adr/0019-local-functions-vite-dev-middleware.md)). 함수는 Vercel과 같은 `export default { fetch }` 형태로 쓴다.
 - 로컬 키는 `.env.local`에 둔다. 커밋 제외는 [`.gitignore`](../../.gitignore)가 정한다.
 
 ## 경계를 넘는 변경

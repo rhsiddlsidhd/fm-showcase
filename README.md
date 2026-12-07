@@ -56,6 +56,8 @@ docker compose up
 
 둘 다 `http://localhost:5173`에서 열린다. Docker는 `docker compose down`으로 종료한다.
 
+개발 서버는 루트 `api/`의 Vercel Functions도 `/api/<이름>`으로 실행한다. 키가 필요한 API를 로컬에서 부르려면 먼저 [환경 변수](#환경-변수)를 준비한다.
+
 Docker를 쓰는 중에 `package.json`이나 `package-lock.json`이 바뀌면(`git pull` 포함) 이미지를 다시 만든다.
 
 ```bash
@@ -91,13 +93,20 @@ npx playwright install chromium firefox webkit
 
 ## 환경 변수
 
-필요한 환경 변수는 없다. `.env` 파일 없이 바로 실행된다.
+`api/`의 함수가 쓰는 키다. 브라우저 코드에는 들어가지 않는다. 로컬에서는 `.env.example`을 `.env.local`로 복사해 값을 채운다. 배포에서는 Vercel 프로젝트의 환경 변수에 둔다.
+
+| 이름            | 쓰는 곳                                      |
+| --------------- | -------------------------------------------- |
+| `IPIFY_API_KEY` | IP address tracker (`api/ip-geolocation.ts`) |
+
+키가 없어도 개발 서버는 뜬다. 키가 필요한 화면만 조회에 실패한다.
 
 ## 외부 API
 
-| API                                                           | 쓰는 곳     | 인증    |
-| ------------------------------------------------------------- | ----------- | ------- |
-| [Open-Meteo](https://open-meteo.com/en/docs) (예보, 지오코딩) | Weather app | 키 없음 |
+| API                                                           | 쓰는 곳                                           | 인증            |
+| ------------------------------------------------------------- | ------------------------------------------------- | --------------- |
+| [Open-Meteo](https://open-meteo.com/en/docs) (예보, 지오코딩) | Weather app                                       | 키 없음         |
+| [IPify Geolocation](https://geo.ipify.org/docs)               | IP address tracker (`api/ip-geolocation.ts` 중계) | `IPIFY_API_KEY` |
 
 키가 필요하거나 CORS를 막은 API는 브라우저에서 직접 부르지 않고 루트 `api/`의 Vercel Functions로 중계한다([ADR 0001](adr/0001-external-api-vercel-functions.md)).
 
