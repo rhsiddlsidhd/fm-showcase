@@ -38,7 +38,7 @@ export const TrackerMap = ({
       ref={setContainer}
       role="region"
       aria-label="Map"
-      className="isolate min-h-[360px] bg-muted"
+      className="isolate min-h-[360px] flex-1 bg-muted"
     >
       {container && (
         <MapLoadBoundary>

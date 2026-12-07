@@ -368,6 +368,26 @@ for (const viewport of [
     ).toBe(true);
   });
 
+  test(`폭 ${viewport.width}에서 지도가 히어로 아래부터 화면 아래 끝까지 채우고 세로 스크롤이 생기지 않는다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await openResult(page);
+    const map = page.getByRole("region", { name: "Map", exact: true });
+    await expect(map).toBeVisible();
+    const [mapBox, heroBox] = await Promise.all([box(map), box(hero(page))]);
+
+    expect(Math.abs(mapBox.y - heroBox.y - heroBox.height)).toBeLessThanOrEqual(
+      1,
+    );
+    expect(
+      Math.abs(mapBox.y + mapBox.height - viewport.height),
+    ).toBeLessThanOrEqual(1);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollHeight),
+    ).toBeLessThanOrEqual(viewport.height);
+  });
+
   test(`폭 ${viewport.width}에서 형식 오류 문구가 나타나도 지도 높이와 시작점은 유지되고 카드만 아래로 이동한다`, async ({
     page,
   }) => {
