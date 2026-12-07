@@ -10,6 +10,7 @@
   },
   "include": [
     "api/**/*.ts",
+    "server",
     ".githooks/*.ts",
     ".github/scripts",
     "e2e",
