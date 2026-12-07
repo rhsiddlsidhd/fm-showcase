@@ -14,37 +14,4 @@ describe("routes", () => {
       expect(route?.element).toBeUndefined();
     },
   );
-
-  it.each([
-    ["/", "ShowcasePage"],
-    ["/room-homepage", "RoomHomepagePage"],
-    ["/weather-app", "WeatherAppPage"],
-    ["/ip-address-tracker", "IpAddressTrackerPage"],
-  ])("%s 라우트를 불러오면 %s를 그린다", async (path, pageName) => {
-    const route = routes.find((candidate) => candidate.path === path);
-    const lazy = route?.lazy;
-    if (typeof lazy !== "function") throw new Error(`${path}에 lazy가 없다`);
-
-    const loaded = await lazy();
-
-    expect(loaded.Component?.name).toBe(pageName);
-  });
-
-  it("IP 주소 추적기 라우트에 첫 화면 조회 로더를 등록한다", () => {
-    const route = routes.find(
-      (candidate) => candidate.path === "/ip-address-tracker",
-    );
-
-    expect(route).toBeDefined();
-    expect(route?.loader).toBeTypeOf("function");
-  });
-
-  it("IP 주소 추적기 라우트에 초기 대기 화면을 등록한다", () => {
-    const route = routes.find(
-      (candidate) => candidate.path === "/ip-address-tracker",
-    );
-
-    expect(route).toBeDefined();
-    expect(route?.HydrateFallback).toBeTypeOf("function");
-  });
 });

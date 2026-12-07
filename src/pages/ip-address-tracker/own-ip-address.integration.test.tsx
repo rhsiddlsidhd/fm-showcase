@@ -1,6 +1,7 @@
 import userEvent from "@testing-library/user-event";
 import { render, screen, waitFor, within, act } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
+import { StrictMode } from "react";
 import { describe, expect, it, beforeAll, afterEach, vi } from "vitest";
 import { loadInitialLookup } from "./api/lookup";
 import type { IpifyResponse } from "./model/lookup-result";
@@ -115,6 +116,37 @@ describe("IP 주소 추적기 첫 화면", () => {
     expect(screen.getAllByRole("term").map((term) => term.textContent)).toEqual(
       LABELS,
     );
+  });
+
+  // 앱은 StrictMode로 실행한다(src/app/main.tsx). 개발 모드에서 두 번 mount돼도 같은 첫 조회를 쓴다.
+  it("StrictMode에서 늦게 도착한 첫 조회 성공을 다시 조회하지 않고 네 항목으로 보여준다", async () => {
+    const held = holdLookup();
+    const requests = useLookup(lookupBody, held.gate);
+    render(
+      <StrictMode>
+        <IpAddressTracker initialLookup={loadInitialLookup()} />
+      </StrictMode>,
+    );
+
+    try {
+      expect(screen.getByText("Looking up your IP address…")).toBeVisible();
+      expect(screen.queryAllByRole("definition")).toHaveLength(0);
+    } finally {
+      held.release();
+    }
+
+    await waitForResult();
+
+    expect(
+      screen.getAllByRole("definition").map((value) => value.textContent),
+    ).toEqual([
+      "8.8.8.8",
+      "Mountain View, California 94043",
+      "UTC -07:00",
+      "Google LLC",
+    ]);
+    expect(requests).toHaveLength(1);
+    expect(requests[0]!.search).toBe("");
   });
 
   it("조회 중과 성공 뒤 모두 입력란이 비어 있고 검색 안내 문구를 유지한다", async () => {
@@ -354,6 +386,37 @@ describe("IP 주소 추적기 첫 화면 오류와 다시 시도", () => {
     expect(screen.queryByText(INITIAL_ERROR)).not.toBeInTheDocument();
   });
 
+  // 앱은 StrictMode로 실행한다(src/app/main.tsx). 개발 모드에서 두 번 mount돼도 같은 첫 조회를 쓴다.
+  it("StrictMode에서 늦게 도착한 첫 조회 실패를 조회 중에 멈추지 않고 실패 카드로 보여준다", async () => {
+    const held = holdLookup();
+    const requests: URL[] = [];
+    server.use(
+      http.get(LOOKUP_URL, async ({ request }) => {
+        requests.push(new URL(request.url));
+        await held.gate;
+        return new HttpResponse(null, { status: 400 });
+      }),
+    );
+    render(
+      <StrictMode>
+        <IpAddressTracker initialLookup={loadInitialLookup()} />
+      </StrictMode>,
+    );
+
+    try {
+      expect(screen.getByText("Looking up your IP address…")).toBeVisible();
+    } finally {
+      held.release();
+    }
+
+    await expectFailureCard();
+    expect(
+      screen.queryByText("Looking up your IP address…"),
+    ).not.toBeInTheDocument();
+    expect(requests).toHaveLength(1);
+    expect(requests[0]!.search).toBe("");
+  });
+
   it("다시 시도를 누르면 검색 쿼리 없이 재조회하고 조회 중 표시를 거쳐 실패 카드를 결과로 바꾼다", async () => {
     const user = userEvent.setup();
     const held = holdLookup();
@@ -551,26 +614,25 @@ describe("첫 조회 중 검색", () => {
     return requests;
   };
 
+  let initialLookup: Promise<unknown> = Promise.resolve();
   const renderTracker = () => {
-    const initialLookup = loadInitialLookup();
-    pendingResponses.push(initialLookup);
-    render(<IpAddressTracker initialLookup={initialLookup} />);
+    const lookup = loadInitialLookup();
+    initialLookup = lookup;
+    pendingResponses.push(lookup);
+    render(<IpAddressTracker initialLookup={lookup} />);
     return userEvent.setup();
+  };
+  // 붙잡아 둔 첫 조회만 풀고, 화면이 그 응답을 받아 처리할 때까지 기다린다.
+  // 다른 요청은 붙잡힌 채로 두어야 하는 경합에서 쓴다.
+  const releaseInitialLookup = async (gate: Gate) => {
+    await act(async () => {
+      gate.release();
+      await initialLookup;
+    });
   };
   const getSearchInput = () =>
     screen.getByRole("textbox", { name: "IP address or domain" });
   const getSearchButton = () => screen.getByRole("button", { name: "Search" });
-  // 장식 아이콘은 접근 가능한 이름이 없어 기존 검색 중 테스트와 같은 방식으로 확인한다.
-  const getLoadingIcon = () => {
-    // eslint-disable-next-line testing-library/no-node-access
-    return getSearchButton().querySelector("svg.lucide-loader-circle");
-  };
-  const getArrowIcon = () => {
-    // eslint-disable-next-line testing-library/no-node-access
-    return getSearchButton().querySelector(
-      'img[src="/ip-address-tracker/images/icon-arrow.svg"]',
-    );
-  };
   const getResultValues = () =>
     screen.getAllByRole("definition").map((value) => value.textContent);
   const initialValues = [
@@ -765,122 +827,111 @@ describe("첫 조회 중 검색", () => {
       ).not.toBeInTheDocument();
       expect(requests).toHaveLength(2);
     });
-  });
 
-  describe("IP 주소 추적기 첫 조회 실패 뒤 검색 중 다시 시도", () => {
-    it.each(["성공", "실패"] as const)(
-      "다시 시도가 검색을 취소하고 내 IP 결과를 보여준 뒤 늦은 검색 %s을 무시한다",
-      async (outcome) => {
-        const search = holdLookup();
+    it("첫 조회를 대체한 검색이 성공한 뒤 첫 조회가 늦게 실패해도 오류 없이 검색 결과를 유지한다", async () => {
+      const initial = holdLookup();
+      useReplies([
+        {
+          wait: initial.promise,
+          respond: () => new HttpResponse(null, { status: 502 }),
+        },
+        { respond: () => HttpResponse.json(searchBody) },
+        // 서버 오류는 한 번 다시 요청한다(docs/spec/api-spec.md 실패 처리 기준).
+        { respond: () => new HttpResponse(null, { status: 502 }) },
+      ]);
+      const user = renderTracker();
+
+      await submitSearch(user, "1.1.1.1");
+      await waitFor(() => expect(getResultValues()).toEqual(searchValues));
+
+      await releaseInitialLookup(initial);
+
+      expect(getResultValues()).toEqual(searchValues);
+      expect(screen.getAllByRole("term")).toHaveLength(4);
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Try again" }),
+      ).not.toBeInTheDocument();
+      expect(getSearchButton()).not.toHaveAttribute("aria-busy");
+    });
+
+    it("첫 조회를 대체한 검색의 응답보다 첫 조회 성공이 먼저 와도 검색 중 표시를 유지하고 검색 결과를 보여준다", async () => {
+      const initial = holdLookup();
+      const search = holdLookup();
+      const requests = useReplies([
+        {
+          wait: initial.promise,
+          respond: () => HttpResponse.json(initialBody),
+        },
+        { wait: search.promise, respond: () => HttpResponse.json(searchBody) },
+      ]);
+      const user = renderTracker();
+      await submitSearch(user, "1.1.1.1");
+      await waitFor(() => expect(requests).toHaveLength(2));
+      expect(getSearchButton()).toHaveAttribute("aria-busy", "true");
+
+      await releaseInitialLookup(initial);
+
+      expect(screen.getByText(LOOKING_UP)).toBeVisible();
+      expect(screen.queryAllByRole("definition")).toHaveLength(0);
+      expect(getSearchButton()).toHaveAttribute("aria-busy", "true");
+      expect(screen.getByRole("status")).toHaveTextContent("Searching…");
+
+      await releaseLookups(search);
+
+      await waitFor(() => expect(getResultValues()).toEqual(searchValues));
+      expect(getSearchButton()).not.toHaveAttribute("aria-busy");
+      expect(requests).toHaveLength(2);
+    });
+
+    it.each(["첫 조회 먼저", "다시 시도 먼저"] as const)(
+      "형식 오류 뒤 다시 시도하면 %s 응답되어도 다시 시도의 새 결과를 보여준다",
+      async (order) => {
+        const initial = holdLookup();
         const retry = holdLookup();
-        const respond = vi.fn(() =>
-          outcome === "성공"
-            ? HttpResponse.json(searchBody)
-            : new HttpResponse(null, { status: 400 }),
-        );
         const requests = useReplies([
-          { respond: () => new HttpResponse(null, { status: 503 }) },
-          { wait: search.promise, respond },
           {
-            wait: retry.promise,
+            wait: initial.promise,
             respond: () => HttpResponse.json(initialBody),
           },
+          { wait: retry.promise, respond: () => HttpResponse.json(searchBody) },
         ]);
         const user = renderTracker();
+        await waitFor(() => expect(requests).toHaveLength(1));
+        await submitSearch(user, "");
         await expectFailureCard();
-        await submitSearch(user, "1.1.1.1");
-        await waitFor(() => expect(requests).toHaveLength(2));
-        expect(requests[1]!.signal.aborted).toBe(false);
-        expect(getSearchButton()).toHaveAttribute("aria-busy", "true");
-        expect(getLoadingIcon()).toBeVisible();
 
         await user.click(screen.getByRole("button", { name: "Try again" }));
 
-        await waitFor(() => expect(requests).toHaveLength(3));
-        expect(requests[1]!.signal.aborted).toBe(true);
-        expect(new URL(requests[1]!.url).searchParams.get("ipAddress")).toBe(
-          "1.1.1.1",
-        );
-        expect(new URL(requests[2]!.url).search).toBe("");
+        await waitFor(() => expect(requests).toHaveLength(2));
+        expect(new URL(requests[1]!.url).search).toBe("");
         expect(screen.getByText(LOOKING_UP)).toBeVisible();
-        expect(screen.queryAllByRole("definition")).toHaveLength(0);
-        expect(getSearchButton()).not.toHaveAttribute("aria-busy");
-        expect(getLoadingIcon()).not.toBeInTheDocument();
-        expect(getArrowIcon()).toBeVisible();
-        expect(getSearchInput()).toHaveValue("1.1.1.1");
+        if (order === "첫 조회 먼저") {
+          await releaseInitialLookup(initial);
+          expect(screen.getByText(LOOKING_UP)).toBeVisible();
+          expect(screen.queryAllByRole("definition")).toHaveLength(0);
+        }
 
         await act(async () => {
           retry.release();
           await retry.promise;
         });
-        await waitFor(() => expect(getResultValues()).toEqual(initialValues));
-        expect(respond).not.toHaveBeenCalled();
+        await waitFor(() => expect(getResultValues()).toEqual(searchValues));
+        if (order === "다시 시도 먼저") {
+          await releaseInitialLookup(initial);
+        }
 
-        await releaseLookups(search);
-
-        expect(respond).toHaveBeenCalledOnce();
-        expect(getResultValues()).toEqual(initialValues);
+        expect(getResultValues()).toEqual(searchValues);
         expect(
-          screen.queryByText("1.1.1.1", { selector: "dd" }),
+          screen.queryByRole("button", { name: "Try again" }),
         ).not.toBeInTheDocument();
-        expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-        expect(getSearchInput()).toHaveValue("1.1.1.1");
-        expect(requests).toHaveLength(3);
+        // Try again은 검색 제출이 아니므로 폼 오류는 다음 제출까지 남는다.
+        expect(
+          within(screen.getByRole("search")).getByRole("alert"),
+        ).toHaveTextContent(FORMAT_ERROR);
+        expect(getSearchInput()).toHaveValue("");
+        expect(requests).toHaveLength(2);
       },
     );
-
-    it("검색 중 다시 시도한 내 IP 조회가 실패하면 검색 결과 대신 실패 카드를 보여준다", async () => {
-      const search = holdLookup();
-      const retry = holdLookup();
-      const requests = useReplies([
-        { respond: () => new HttpResponse(null, { status: 503 }) },
-        { wait: search.promise, respond: () => HttpResponse.json(searchBody) },
-        {
-          wait: retry.promise,
-          respond: () => new HttpResponse(null, { status: 503 }),
-        },
-      ]);
-      const user = renderTracker();
-      await expectFailureCard();
-      await submitSearch(user, "1.1.1.1");
-      await waitFor(() => expect(requests).toHaveLength(2));
-
-      await user.click(screen.getByRole("button", { name: "Try again" }));
-
-      await waitFor(() => expect(requests).toHaveLength(3));
-      expect(screen.getByText(LOOKING_UP)).toBeVisible();
-      expect(new URL(requests[2]!.url).search).toBe("");
-
-      await releaseLookups(search, retry);
-
-      await expectFailureCard();
-      expect(
-        screen.queryByText("1.1.1.1", { selector: "dd" }),
-      ).not.toBeInTheDocument();
-      expect(getSearchInput()).toHaveValue("1.1.1.1");
-      expect(requests).toHaveLength(3);
-    });
-
-    it("검색 중 다시 시도를 누르면 검색어를 그대로 두고 입력란으로 포커스를 옮긴다", async () => {
-      const search = holdLookup();
-      const retry = holdLookup();
-      const requests = useReplies([
-        { respond: () => new HttpResponse(null, { status: 503 }) },
-        { wait: search.promise, respond: () => HttpResponse.json(searchBody) },
-        { wait: retry.promise, respond: () => HttpResponse.json(initialBody) },
-      ]);
-      const user = renderTracker();
-      await expectFailureCard();
-      await submitSearch(user, "1.1.1.1");
-      await waitFor(() => expect(requests).toHaveLength(2));
-      expect(getSearchInput()).toHaveValue("1.1.1.1");
-
-      await user.click(screen.getByRole("button", { name: "Try again" }));
-
-      await waitFor(() => expect(requests).toHaveLength(3));
-      expect(screen.getByText(LOOKING_UP)).toBeVisible();
-      expect(getSearchInput()).toHaveValue("1.1.1.1");
-      expect(getSearchInput()).toHaveFocus();
-    });
   });
 });
