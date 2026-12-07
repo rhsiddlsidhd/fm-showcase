@@ -1,6 +1,13 @@
 import { useState, type SubmitEvent } from "react";
 import { Button } from "@/shared/ui/button";
-import type { AddOnId, BillingCycle, PlanId } from "../model/catalog";
+import {
+  addOns,
+  plans,
+  type AddOnId,
+  type BillingCycle,
+  type PlanId,
+} from "../model/catalog";
+import { calculateTotal } from "../model/total";
 import { AddOnStep } from "./AddOnStep";
 import {
   PersonalInfoStep,
@@ -32,6 +39,10 @@ export const MultiStepForm = () => {
   const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly");
   const [showPlanError, setShowPlanError] = useState(false);
   const [addOnIds, setAddOnIds] = useState<AddOnId[]>([]);
+  const [announcement, setAnnouncement] = useState("");
+  const [previousSummaryTotal, setPreviousSummaryTotal] = useState<
+    string | null
+  >(null);
   const previousStep = step === "personal-info" ? null : previousSteps[step];
 
   function submitPersonalInfo(event: SubmitEvent<HTMLFormElement>) {
@@ -65,21 +76,56 @@ export const MultiStepForm = () => {
         else setStep("add-ons");
         break;
       case "add-ons":
-        setStep("summary");
+        openSummary();
         break;
     }
   }
 
+  function openSummary() {
+    if (planId === null) return;
+
+    const total = calculateTotal({ planId, billingCycle, addOnIds });
+    const period = billingCycle === "yearly" ? "year" : "month";
+    const summaryTotal = `$${total} per ${period}`;
+    if (
+      previousSummaryTotal !== null &&
+      summaryTotal !== previousSummaryTotal
+    ) {
+      setAnnouncement(`Total updated to ${summaryTotal}.`);
+    }
+    setPreviousSummaryTotal(summaryTotal);
+    setStep("summary");
+  }
+
+  function selectPlan(nextPlanId: PlanId) {
+    setPlanId(nextPlanId);
+    setShowPlanError(false);
+    setAnnouncement(`${plans[nextPlanId].name} plan selected.`);
+  }
+
+  function changeBillingCycle(nextBillingCycle: BillingCycle) {
+    setBillingCycle(nextBillingCycle);
+    const cycle = nextBillingCycle === "yearly" ? "Yearly" : "Monthly";
+    setAnnouncement(`${cycle} billing selected.`);
+  }
+
   function toggleAddOn(addOnId: AddOnId) {
-    setAddOnIds((previous) =>
-      previous.includes(addOnId)
-        ? previous.filter((id) => id !== addOnId)
-        : [...previous, addOnId],
+    const isSelected = addOnIds.includes(addOnId);
+    setAddOnIds(
+      isSelected
+        ? addOnIds.filter((id) => id !== addOnId)
+        : [...addOnIds, addOnId],
+    );
+    setAnnouncement(
+      `${addOns[addOnId].name} ${isSelected ? "removed" : "selected"}.`,
     );
   }
 
   return (
     <div className="theme-multi-step-form min-h-dvh bg-background font-sans text-base text-foreground">
+      <p className="sr-only" role="status">
+        {announcement}
+      </p>
       <div className="mx-auto w-full max-w-(--content-width) p-(--mobile-gutter)">
         <form className="flex flex-col gap-6" noValidate onSubmit={submitStep}>
           {step === "personal-info" && (
@@ -109,11 +155,8 @@ export const MultiStepForm = () => {
               billingCycle={billingCycle}
               planId={planId}
               showPlanError={showPlanError}
-              onBillingCycleChange={setBillingCycle}
-              onPlanChange={(nextPlanId) => {
-                setPlanId(nextPlanId);
-                setShowPlanError(false);
-              }}
+              onBillingCycleChange={changeBillingCycle}
+              onPlanChange={selectPlan}
             />
           )}
           {step === "add-ons" && (
