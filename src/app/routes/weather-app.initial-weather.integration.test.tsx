@@ -32,7 +32,7 @@ const countForecastRequests = () => {
 };
 
 describe("첫 날씨 요청", () => {
-  it("라우트 로더가 받은 날씨를 페이지의 첫 화면에 전달하고 중복 요청하지 않는다", async () => {
+  it("날씨 앱에 들어가면 첫 날씨를 한 번만 요청해 첫 화면에 보여준다", async () => {
     const requests = countForecastRequests();
     render(<RouterProvider router={createWeatherRouter()} />);
     await screen.findByText("Berlin, Germany", {}, { timeout: 5000 });

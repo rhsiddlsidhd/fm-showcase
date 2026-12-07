@@ -74,7 +74,7 @@ describe("IP 주소 추적기 라우트의 첫 조회", () => {
     expect(screen.queryByText(LOADING)).not.toBeInTheDocument();
   };
 
-  it("페이지를 그리기 전에 로더가 내 IP 조회를 시작하고 페이지는 같은 요청 결과를 보여준다", async () => {
+  it("IP 주소 추적기에 들어가면 화면을 그리기 전에 내 IP 조회를 시작하고 그 한 번의 조회 결과를 보여준다", async () => {
     const held = holdLookup();
     const router = createTrackerRouter();
 
@@ -92,7 +92,7 @@ describe("IP 주소 추적기 라우트의 첫 조회", () => {
     expect(held.requests).toHaveLength(1);
   });
 
-  it("로더 응답을 기다리는 동안 조회 중 화면을 먼저 그리고 응답 뒤 네 항목을 보여준다", async () => {
+  it("첫 조회 응답을 기다리는 동안 조회 중 화면을 먼저 그리고 응답 뒤 네 항목을 보여준다", async () => {
     const held = holdLookup();
     render(<RouterProvider router={createTrackerRouter()} />);
 
