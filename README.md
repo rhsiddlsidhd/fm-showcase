@@ -95,9 +95,9 @@ npx playwright install chromium firefox webkit
 
 `api/`의 함수가 쓰는 키다. 브라우저 코드에는 들어가지 않는다. 로컬에서는 `.env.example`을 `.env.local`로 복사해 값을 채운다. 배포에서는 Vercel 프로젝트의 환경 변수에 둔다.
 
-| 이름            | 쓰는 곳                                      |
-| --------------- | -------------------------------------------- |
-| `IPIFY_API_KEY` | IP address tracker (`api/ip-geolocation.ts`) |
+| 이름            | 쓰는 곳                                         |
+| --------------- | ----------------------------------------------- |
+| `IPIFY_API_KEY` | IP address tracker (`server/ip-geolocation.ts`) |
 
 키가 없어도 개발 서버는 뜬다. 키가 필요한 화면만 조회에 실패한다.
 
