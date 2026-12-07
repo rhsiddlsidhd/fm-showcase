@@ -1,0 +1,69 @@
+/*
+ * ip-address-tracker 테마 (docs/ui/theme.md)
+ * 값 출처: 챌린지 원본의 style-guide.md와 design/*.jpg. 이후 기준은 src/pages/ip-address-tracker/ui/theme.css다.
+ * 원본은 밝은 단일 팔레트라 색은 .theme-ip-address-tracker에 쓴다(.dark 블록 없음).
+ * JPG 디자인이라 스타일 가이드에 없는 값은 JPG 픽셀과 눈대중으로 읽은 근사값이다. 각 변수에 출처를 적었다.
+ */
+
+.theme-ip-address-tracker {
+  /* 원본 값: 스타일 가이드의 색 이름과 값 그대로 */
+  --gray-950: hsl(0, 0%, 17%);
+  --gray-400: hsl(0, 0%, 58%);
+
+  /* 글꼴(docs/ui/theme.md#글꼴): 굵기 400·500·700 셋을 쓰므로 가변 글꼴(@fontsource-variable/rubik).
+     가변 패키지의 family 이름은 "Rubik Variable"이다(패키지 CSS에서 확인함).
+     웹 글꼴이 오기 전의 대체 글꼴은 system-ui를 거치지 않고 sans-serif로 둔다(weather-app과 같은 이유). */
+  --sans-font: "Rubik Variable", sans-serif;
+  --heading-font: var(--sans-font);
+
+  /* 글자 단계: 원본은 입력란 18px만 이름 붙였다(스타일 가이드 Body Copy). 나머지는 JPG에서 읽은 근사값이다.
+     --text-xl(20px), --text-2xl(24px)은 Tailwind 기본값이 같아 재정의하지 않는다. */
+  /* 모바일 항목 라벨(mobile-design.jpg 약 10px) */
+  --text-xs: 10px;
+  /* 데스크톱 항목 라벨(desktop-design.jpg 약 12px) */
+  --text-sm: 12px;
+  /* 입력란 글자와 본문: 스타일 가이드 Body Copy 18px */
+  --text-base: 18px;
+  /* 데스크톱 항목 값(약 26px). 값이 두 줄이 되면 줄 간격이 촘촘하다("Brooklyn, NY / 10001") */
+  --text-3xl: 26px;
+  --text-3xl--line-height: 1.15;
+  /* 데스크톱 제목 "IP Address Tracker"(약 32px) */
+  --text-4xl: 32px;
+  --text-4xl--line-height: 1.2;
+
+  /* 입력란·검색 버튼·정보 카드의 모서리(JPG 눈대중 약 14px) */
+  --radius: 14px;
+
+  /* 색 */
+  --background: hsl(0, 0%, 100%);
+  --foreground: var(--gray-950);
+  /* 정보 카드(흰 면) */
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: var(--gray-950);
+  /* 검색 버튼·다시 시도 버튼(검정 면, 흰 화살표). 스타일 가이드에 없는 검정이라 역할로만 쓴다 */
+  --primary: hsl(0, 0%, 0%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  /* 항목 라벨(ISP 등)과 입력란 안내 문구(placeholder): Gray 400 */
+  --muted-foreground: var(--gray-400);
+  /* shadcn Input의 border-input이 읽는 값. 입력란은 테두리 없이 쓰므로(border-0) 보이는 곳이 없고, 오류 표시는 테두리가 아니라 --destructive 링이다 */
+  --input: hsl(0, 0%, 100%);
+  /* 카드 안 항목 사이 세로 구분선(desktop-design.jpg 픽셀 대조, 연한 회색) */
+  --border: hsl(0, 0%, 85%);
+  /* 키보드 포커스 링: 보라 히어로 위의 입력란·검색 버튼 주위에서 보이도록 흰색 */
+  --ring: hsl(0, 0%, 100%);
+  /* 원본에 오류 색이 없어 정한 값. 흰 면(Alert, 카드) 위의 오류 문구와 입력란 aria-invalid 링에 쓴다 */
+  --destructive: hsl(0, 70%, 45%);
+
+  /* 히어로 배경 이미지(pattern-bg-*.avif, 그라디언트가 이미지에 들어 있음)가 뜨기 전 단색.
+     desktop-design.jpg의 왼쪽 가장자리 픽셀 */
+  --hero-surface: hsl(245, 42%, 43%);
+  /* 히어로 위 글자(제목): 흰색. 스타일 가이드에 이름 없음 */
+  --hero-foreground: hsl(0, 0%, 100%);
+  /* 검색 버튼·다시 시도 버튼 hover(active-states.jpg 픽셀 대조, 검정에서 한 단계 밝은 회색) */
+  --primary-hover: hsl(0, 0%, 25%);
+  /* 흰 카드 안에서 키보드 포커스 링(다시 시도 버튼). 흰 --ring은 흰 카드 위에서 보이지 않는다 */
+  --ring-on-card: var(--gray-950);
+  /* 정보 카드 그림자: 지도 위로 번지는 부드러운 그림자(desktop-design.jpg 눈대중) */
+  --card-shadow-color: hsl(0, 0%, 0%, 10%);
+  --card-shadow: 0 10px 20px var(--card-shadow-color);
+}

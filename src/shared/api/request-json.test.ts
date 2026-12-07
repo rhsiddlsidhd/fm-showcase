@@ -126,4 +126,97 @@ describe("requestJson", () => {
 
     expect(await pending).toEqual({ ok: false, failure: "aborted" });
   });
+
+  it("503을 재시도에서 제외하면 다시 요청하지 않고 일시적 실패를 돌려준다", async () => {
+    const calls = stub(status(503), ok);
+
+    const result = await requestJson(URL_UNDER_TEST, undefined, {
+      ...fast,
+      noRetryStatuses: [503],
+    });
+
+    expect(result).toEqual({ ok: false, failure: "transient" });
+    expect(calls.count).toBe(1);
+  });
+
+  it("재시도 제외 목록을 생략하면 503 뒤 한 번 다시 시도해 성공 값을 돌려준다", async () => {
+    const calls = stub(status(503), ok);
+
+    const result = await requestJson(URL_UNDER_TEST, undefined, fast);
+
+    expect(result).toEqual({ ok: true, data: { value: 1 } });
+    expect(calls.count).toBe(2);
+  });
+
+  it("재시도 제외 목록이 비어 있으면 503 뒤 한 번 다시 시도해 성공 값을 돌려준다", async () => {
+    const calls = stub(status(503), ok);
+
+    const result = await requestJson(URL_UNDER_TEST, undefined, {
+      ...fast,
+      noRetryStatuses: [],
+    });
+
+    expect(result).toEqual({ ok: true, data: { value: 1 } });
+    expect(calls.count).toBe(2);
+  });
+
+  it("503만 재시도에서 제외하면 502는 한 번 다시 시도한 뒤 일시적 실패를 돌려준다", async () => {
+    const calls = stub(status(502), status(502));
+
+    const result = await requestJson(URL_UNDER_TEST, undefined, {
+      ...fast,
+      noRetryStatuses: [503],
+    });
+
+    expect(result).toEqual({ ok: false, failure: "transient" });
+    expect(calls.count).toBe(2);
+  });
+
+  it("503을 재시도에서 제외해도 200은 한 번 요청해 성공 값을 돌려준다", async () => {
+    const calls = stub(ok);
+
+    const result = await requestJson(URL_UNDER_TEST, undefined, {
+      ...fast,
+      noRetryStatuses: [503],
+    });
+
+    expect(result).toEqual({ ok: true, data: { value: 1 } });
+    expect(calls.count).toBe(1);
+  });
+
+  it.each([
+    { list: "빈 목록", noRetryStatuses: [] },
+    { list: "503", noRetryStatuses: [503] },
+  ])(
+    "재시도 제외 목록이 $list여도 429는 다시 시도하지 않고 한도 초과를 돌려준다",
+    async ({ noRetryStatuses }) => {
+      const calls = stub(status(429), ok);
+
+      const result = await requestJson(URL_UNDER_TEST, undefined, {
+        ...fast,
+        noRetryStatuses,
+      });
+
+      expect(result).toEqual({ ok: false, failure: "rateLimited" });
+      expect(calls.count).toBe(1);
+    },
+  );
+
+  it.each([
+    { list: "빈 목록", noRetryStatuses: [] },
+    { list: "503", noRetryStatuses: [503] },
+  ])(
+    "재시도 제외 목록이 $list여도 400은 다시 시도하지 않고 요청 실패를 돌려준다",
+    async ({ noRetryStatuses }) => {
+      const calls = stub(status(400), ok);
+
+      const result = await requestJson(URL_UNDER_TEST, undefined, {
+        ...fast,
+        noRetryStatuses,
+      });
+
+      expect(result).toEqual({ ok: false, failure: "request" });
+      expect(calls.count).toBe(1);
+    },
+  );
 });

@@ -12,3 +12,5 @@ _workspace*/
 .challenge
 .playwright-cli/
 .vercel
+.env*
+!.env.example

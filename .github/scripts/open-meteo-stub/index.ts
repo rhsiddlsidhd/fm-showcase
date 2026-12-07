@@ -19,6 +19,9 @@ const fixtureDir = new URL(
   "../../../src/pages/weather-app/api/fixtures/",
   import.meta.url,
 );
+const tile = readFileSync(
+  new URL("../../../e2e/ip-address-tracker/tile.png", import.meta.url),
+);
 const fixtures: Record<string, string> = {
   "api.open-meteo.com": readFileSync(
     new URL("forecast-berlin-7d.json", fixtureDir),
@@ -36,6 +39,10 @@ createServer(
   { key: readFileSync(keyPath), cert: readFileSync(certPath) },
   (request, response) => {
     const host = (request.headers.host ?? "").split(":")[0] ?? "";
+    if (host === "tile.openstreetmap.org") {
+      response.writeHead(200, { "content-type": "image/png" }).end(tile);
+      return;
+    }
     const body = fixtures[host];
     response.setHeader("access-control-allow-origin", "*");
     if (!body) {

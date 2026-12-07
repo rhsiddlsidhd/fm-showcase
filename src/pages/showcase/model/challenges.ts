@@ -15,4 +15,12 @@ export const challenges: Challenge[] = [
     difficulty: "Intermediate",
     stack: ["TypeScript", "React", "Tailwind CSS"],
   },
+  {
+    slug: "ip-address-tracker",
+    title: "IP Address Tracker",
+    description:
+      "IP 주소나 도메인을 검색해 위치와 네트워크 정보를 지도에서 확인합니다.",
+    difficulty: "Intermediate",
+    stack: ["TypeScript", "React", "CSS"],
+  },
 ];
