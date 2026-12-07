@@ -304,6 +304,13 @@ export default defineConfig(
     },
   },
   {
+    // Reviews missed branch-heavy functions (adr/0023-criteria-exits-and-proven-misses-in-code.md).
+    // An exception goes on the function's line with a reason, and a stale one fails.
+    files: ["**/*.{ts,tsx}"],
+    linterOptions: { reportUnusedDisableDirectives: "error" },
+    rules: { complexity: ["error", 20] },
+  },
+  {
     // Production code checks values before use. Tests may assert with "!"
     // because a missing value makes the test fail at that line.
     files: ["**/*.{ts,tsx}"],

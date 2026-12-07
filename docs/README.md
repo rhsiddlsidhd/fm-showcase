@@ -4,7 +4,7 @@
 
 ## 용어
 
-원리는 [ADR 0006](../adr/0006-criteria-config-and-verification-code-at-exits.md)에 있다. 이 문서는 아래 용어로 쓴다.
+원리는 [ADR 0023](../adr/0023-criteria-exits-and-proven-misses-in-code.md)에 있다. 이 문서는 아래 용어로 쓴다.
 
 | 용어      | 뜻                                                                    |
 | --------- | --------------------------------------------------------------------- |

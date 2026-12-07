@@ -14,13 +14,7 @@ async function handleRequest(request: Request): Promise<Response> {
   const incoming = new URL(request.url).searchParams;
   const ipAddress = incoming.get("ipAddress");
   const domain = incoming.get("domain");
-  if (
-    (ipAddress !== null && ipAddress === "") ||
-    (domain !== null && domain === "") ||
-    (ipAddress !== null && domain !== null)
-  ) {
-    return respond(400);
-  }
+  if (!isValidQuery(ipAddress, domain)) return respond(400);
 
   const apiKey = process.env.IPIFY_API_KEY;
   if (!apiKey) return respond(503);
@@ -31,18 +25,8 @@ async function handleRequest(request: Request): Promise<Response> {
   } else if (domain !== null) {
     params.set("domain", domain);
   } else {
-    const forwarded = request.headers
-      .get("x-forwarded-for")
-      ?.split(",")[0]
-      ?.trim();
-    if (
-      forwarded &&
-      !/^127\./.test(forwarded) &&
-      forwarded !== "::1" &&
-      !/^::ffff:127\./i.test(forwarded)
-    ) {
-      params.set("ipAddress", forwarded);
-    }
+    const client = clientAddress(request);
+    if (client) params.set("ipAddress", client);
   }
 
   const controller = new AbortController();
@@ -64,13 +48,37 @@ async function handleRequest(request: Request): Promise<Response> {
         headers: { ...NO_STORE, "Content-Type": "application/json" },
       });
     }
-    if (upstream.status === 429) return respond(429);
-    if (upstream.status === 401 || upstream.status === 403) return respond(503);
-    if (upstream.status >= 400 && upstream.status < 500) return respond(400);
-    return respond(502);
+    return respond(failureStatus(upstream.status));
   } catch {
     return respond(timedOut ? 504 : 502);
   } finally {
     clearTimeout(timeout);
   }
+}
+
+// ipAddress와 domain은 둘 중 하나만, 빈 값 없이 받는다. 둘 다 없으면 요청한 사용자의 주소를 조회한다.
+function isValidQuery(ipAddress: string | null, domain: string | null) {
+  if (ipAddress === "" || domain === "") return false;
+  return ipAddress === null || domain === null;
+}
+
+// 프록시가 넘긴 사용자 주소. 로컬 주소는 IPify가 조회할 수 없어 버린다.
+function clientAddress(request: Request) {
+  const forwarded = request.headers
+    .get("x-forwarded-for")
+    ?.split(",")[0]
+    ?.trim();
+  if (!forwarded) return undefined;
+  const loopback =
+    /^127\./.test(forwarded) ||
+    forwarded === "::1" ||
+    /^::ffff:127\./i.test(forwarded);
+  return loopback ? undefined : forwarded;
+}
+
+function failureStatus(upstreamStatus: number) {
+  if (upstreamStatus === 429) return 429;
+  if (upstreamStatus === 401 || upstreamStatus === 403) return 503;
+  if (upstreamStatus >= 400 && upstreamStatus < 500) return 400;
+  return 502;
 }
