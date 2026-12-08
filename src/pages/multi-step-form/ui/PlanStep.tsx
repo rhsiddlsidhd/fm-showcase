@@ -65,7 +65,7 @@ export const PlanStep = ({
             return (
               <div
                 key={key}
-                className="relative flex items-start gap-3 rounded-lg border bg-card p-4 hover:border-(--selection-border) has-data-checked:border-(--selection-border) has-data-checked:bg-(--choice-background) has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring lg:flex-col lg:gap-8"
+                className="relative flex items-start gap-3 rounded-lg border bg-card p-4 hover:border-(--selection-border) has-data-checked:border-(--selection-border) has-data-checked:bg-(--choice-background) has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring lg:flex-col lg:gap-10 lg:pt-5"
               >
                 <RadioGroupItem
                   aria-describedby={detailsId}
@@ -80,7 +80,7 @@ export const PlanStep = ({
                   </p>
                   <div className="text-sm" id={detailsId}>
                     <p className="text-muted-foreground">{`$${plan[billingCycle]}/${unit}`}</p>
-                    {isYearly && <p>2 months free</p>}
+                    {isYearly && <p className="mt-1 text-xs">2 months free</p>}
                   </div>
                 </div>
               </div>

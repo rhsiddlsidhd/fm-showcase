@@ -149,70 +149,75 @@ export const MultiStepForm = () => {
   }
 
   return (
-    <div className="theme-multi-step-form min-h-dvh bg-background font-sans text-base text-foreground">
+    <main className="theme-multi-step-form flex min-h-dvh flex-col bg-background font-sans text-base text-foreground lg:grid lg:place-items-center lg:p-8">
       <p className="sr-only" role="status">
         {announcement}
       </p>
-      <div className="mx-auto w-full max-w-(--content-width) p-(--mobile-gutter)">
+      <div className="flex w-full flex-1 flex-col lg:grid lg:min-h-[37.5rem] lg:max-w-(--form-shell-width) lg:grid-cols-[var(--step-panel-width)_minmax(0,1fr)] lg:rounded-(--shell-radius) lg:bg-card lg:p-4 lg:shadow-xl lg:shadow-foreground/5">
         <StepIndicator currentStep={stepNumbers[step]} />
-        <form className="flex flex-col gap-6" noValidate onSubmit={submitStep}>
-          {step === "personal-info" && (
-            <>
-              <header>
-                <h1
-                  className="text-2xl font-bold lg:text-3xl"
-                  ref={headingRef}
-                  tabIndex={-1}
-                >
-                  Personal info
-                </h1>
-                <p className="mt-2 text-muted-foreground">
-                  Please provide your name, email address, and phone number.
-                </p>
-              </header>
-              <PersonalInfoStep
-                values={personalInfo}
-                errors={errors}
-                onChange={(name, value) =>
-                  setPersonalInfo((previous) => ({
-                    ...previous,
-                    [name]: value,
-                  }))
-                }
+        <form
+          className="flex min-w-0 flex-1 flex-col lg:mx-auto lg:w-full lg:max-w-(--content-width) lg:pt-10 lg:pb-4"
+          noValidate
+          onSubmit={submitStep}
+        >
+          <div className="relative mx-(--mobile-gutter) -mt-[4.5625rem] mb-6 flex min-w-0 flex-col gap-6 rounded-lg bg-card px-6 py-8 shadow-xl shadow-foreground/5 sm:mx-auto sm:w-full sm:max-w-(--content-width) lg:mx-0 lg:mt-0 lg:mb-0 lg:gap-8 lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none lg:only:my-auto">
+            {step === "personal-info" && (
+              <>
+                <header>
+                  <h1
+                    className="text-2xl font-bold lg:text-3xl"
+                    ref={headingRef}
+                    tabIndex={-1}
+                  >
+                    Personal info
+                  </h1>
+                  <p className="mt-2 text-muted-foreground">
+                    Please provide your name, email address, and phone number.
+                  </p>
+                </header>
+                <PersonalInfoStep
+                  values={personalInfo}
+                  errors={errors}
+                  onChange={(name, value) =>
+                    setPersonalInfo((previous) => ({
+                      ...previous,
+                      [name]: value,
+                    }))
+                  }
+                />
+              </>
+            )}
+            {step === "plan" && (
+              <PlanStep
+                billingCycle={billingCycle}
+                headingRef={headingRef}
+                planId={planId}
+                showPlanError={showPlanError}
+                onBillingCycleChange={changeBillingCycle}
+                onPlanChange={selectPlan}
               />
-            </>
-          )}
-          {step === "plan" && (
-            <PlanStep
-              billingCycle={billingCycle}
-              headingRef={headingRef}
-              planId={planId}
-              showPlanError={showPlanError}
-              onBillingCycleChange={changeBillingCycle}
-              onPlanChange={selectPlan}
-            />
-          )}
-          {step === "add-ons" && (
-            <AddOnStep
-              billingCycle={billingCycle}
-              headingRef={headingRef}
-              selectedIds={addOnIds}
-              onToggle={toggleAddOn}
-            />
-          )}
-          {isSummary && planId !== null && (
-            <SummaryStep
-              addOnIds={addOnIds}
-              billingCycle={billingCycle}
-              headingRef={headingRef}
-              planId={planId}
-              onChangePlan={() => setStep("plan")}
-            />
-          )}
-          {step === "complete" ? (
-            <ThankYouStep headingRef={headingRef} />
-          ) : (
-            <div className="flex items-center gap-4">
+            )}
+            {step === "add-ons" && (
+              <AddOnStep
+                billingCycle={billingCycle}
+                headingRef={headingRef}
+                selectedIds={addOnIds}
+                onToggle={toggleAddOn}
+              />
+            )}
+            {isSummary && planId !== null && (
+              <SummaryStep
+                addOnIds={addOnIds}
+                billingCycle={billingCycle}
+                headingRef={headingRef}
+                planId={planId}
+                onChangePlan={() => setStep("plan")}
+              />
+            )}
+            {step === "complete" && <ThankYouStep headingRef={headingRef} />}
+          </div>
+          {step !== "complete" && (
+            <footer className="mt-auto flex w-full items-center gap-4 bg-card p-(--mobile-gutter) lg:bg-transparent lg:px-0 lg:pt-4 lg:pb-0">
               {previousStep && (
                 <Button
                   className="h-10 px-0 text-muted-foreground hover:bg-transparent hover:text-foreground lg:h-12 lg:text-base"
@@ -235,10 +240,10 @@ export const MultiStepForm = () => {
               >
                 {isSummary ? "Confirm" : "Next Step"}
               </Button>
-            </div>
+            </footer>
           )}
         </form>
       </div>
-    </div>
+    </main>
   );
 };
