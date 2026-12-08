@@ -23,4 +23,12 @@ export const challenges: Challenge[] = [
     difficulty: "Intermediate",
     stack: ["TypeScript", "React", "CSS"],
   },
+  {
+    slug: "multi-step-form",
+    title: "Multi-step form",
+    description:
+      "개인 정보, 요금제, 부가 서비스를 차례로 골라 구독 내용을 확인하는 폼입니다.",
+    difficulty: "Advanced",
+    stack: ["TypeScript", "React", "Tailwind CSS"],
+  },
 ];
