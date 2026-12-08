@@ -8,6 +8,7 @@ import {
   type BillingCycle,
   type PlanId,
 } from "../model/catalog";
+import { formatCycleLabel, formatPeriodTotal } from "../model/price";
 import { calculateTotal } from "../model/total";
 import { AddOnStep } from "./AddOnStep";
 import {
@@ -112,8 +113,7 @@ export const MultiStepForm = () => {
     if (planId === null) return;
 
     const total = calculateTotal({ planId, billingCycle, addOnIds });
-    const period = billingCycle === "yearly" ? "year" : "month";
-    const summaryTotal = `$${total} per ${period}`;
+    const summaryTotal = formatPeriodTotal(total, billingCycle);
     if (
       previousSummaryTotal !== null &&
       summaryTotal !== previousSummaryTotal
@@ -132,8 +132,7 @@ export const MultiStepForm = () => {
 
   function changeBillingCycle(nextBillingCycle: BillingCycle) {
     setBillingCycle(nextBillingCycle);
-    const cycle = nextBillingCycle === "yearly" ? "Yearly" : "Monthly";
-    setAnnouncement(`${cycle} billing selected.`);
+    setAnnouncement(`${formatCycleLabel(nextBillingCycle)} billing selected.`);
   }
 
   function toggleAddOn(addOnId: AddOnId) {

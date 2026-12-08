@@ -3,6 +3,7 @@ import { FieldError } from "@/shared/ui/field";
 import { RadioGroup, RadioGroupItem } from "@/shared/ui/radio-group";
 import { Switch } from "@/shared/ui/switch";
 import { plans, type BillingCycle, type PlanId } from "../model/catalog";
+import { formatPrice } from "../model/price";
 import { StepHeader } from "./StepHeader";
 
 type PlanStepProps = {
@@ -26,7 +27,6 @@ export const PlanStep = ({
   const headingId = `${id}-heading`;
   const errorId = `${id}-error`;
   const isYearly = billingCycle === "yearly";
-  const unit = isYearly ? "yr" : "mo";
 
   return (
     <>
@@ -73,7 +73,9 @@ export const PlanStep = ({
                     {plan.name}
                   </p>
                   <div className="text-sm" id={detailsId}>
-                    <p className="text-muted-foreground">{`$${plan[billingCycle]}/${unit}`}</p>
+                    <p className="text-muted-foreground">
+                      {formatPrice(plan[billingCycle], billingCycle)}
+                    </p>
                     {isYearly && <p className="mt-1 text-xs">2 months free</p>}
                   </div>
                 </div>
