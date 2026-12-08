@@ -9,6 +9,7 @@ import {
   type PlanId,
 } from "../model/catalog";
 import { calculateTotal } from "../model/total";
+import { StepHeader } from "./StepHeader";
 
 type SummaryStepProps = {
   headingRef: Ref<HTMLHeadingElement>;
@@ -38,18 +39,11 @@ export const SummaryStep = ({
 
   return (
     <>
-      <header>
-        <h1
-          className="text-2xl font-bold lg:text-3xl"
-          ref={headingRef}
-          tabIndex={-1}
-        >
-          Finishing up
-        </h1>
-        <p className="mt-2 text-muted-foreground">
-          Double-check everything looks OK before confirming.
-        </p>
-      </header>
+      <StepHeader
+        description="Double-check everything looks OK before confirming."
+        headingRef={headingRef}
+        title="Finishing up"
+      />
       <div className="flex flex-col gap-5">
         <Card className="rounded-lg border-none bg-(--summary-background) p-4 lg:px-6">
           <dl className="flex items-center justify-between gap-3 text-sm font-medium lg:text-base">

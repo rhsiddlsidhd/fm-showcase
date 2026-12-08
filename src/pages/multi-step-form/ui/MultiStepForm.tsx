@@ -162,30 +162,17 @@ export const MultiStepForm = () => {
         >
           <div className="relative mx-(--mobile-gutter) -mt-[4.5625rem] mb-6 flex min-w-0 flex-col gap-6 rounded-lg bg-card px-6 py-8 shadow-xl shadow-foreground/5 sm:mx-auto sm:w-full sm:max-w-(--content-width) lg:mx-0 lg:mt-0 lg:mb-0 lg:gap-8 lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none lg:only:my-auto">
             {step === "personal-info" && (
-              <>
-                <header>
-                  <h1
-                    className="text-2xl font-bold lg:text-3xl"
-                    ref={headingRef}
-                    tabIndex={-1}
-                  >
-                    Personal info
-                  </h1>
-                  <p className="mt-2 text-muted-foreground">
-                    Please provide your name, email address, and phone number.
-                  </p>
-                </header>
-                <PersonalInfoStep
-                  values={personalInfo}
-                  errors={errors}
-                  onChange={(name, value) =>
-                    setPersonalInfo((previous) => ({
-                      ...previous,
-                      [name]: value,
-                    }))
-                  }
-                />
-              </>
+              <PersonalInfoStep
+                errors={errors}
+                headingRef={headingRef}
+                values={personalInfo}
+                onChange={(name, value) =>
+                  setPersonalInfo((previous) => ({
+                    ...previous,
+                    [name]: value,
+                  }))
+                }
+              />
             )}
             {step === "plan" && (
               <PlanStep

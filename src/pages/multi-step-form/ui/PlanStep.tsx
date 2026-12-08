@@ -3,6 +3,7 @@ import { FieldError } from "@/shared/ui/field";
 import { RadioGroup, RadioGroupItem } from "@/shared/ui/radio-group";
 import { Switch } from "@/shared/ui/switch";
 import { plans, type BillingCycle, type PlanId } from "../model/catalog";
+import { StepHeader } from "./StepHeader";
 
 type PlanStepProps = {
   headingRef: Ref<HTMLHeadingElement>;
@@ -29,19 +30,12 @@ export const PlanStep = ({
 
   return (
     <>
-      <header>
-        <h1
-          className="text-2xl font-bold lg:text-3xl"
-          id={headingId}
-          ref={headingRef}
-          tabIndex={-1}
-        >
-          Select your plan
-        </h1>
-        <p className="mt-2 text-muted-foreground">
-          You have the option of monthly or yearly billing.
-        </p>
-      </header>
+      <StepHeader
+        description="You have the option of monthly or yearly billing."
+        headingId={headingId}
+        headingRef={headingRef}
+        title="Select your plan"
+      />
       <div>
         {showPlanError && (
           <FieldError className="mb-2 font-bold" id={errorId}>

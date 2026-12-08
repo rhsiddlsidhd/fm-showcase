@@ -1,6 +1,7 @@
-import { useId } from "react";
+import { useId, type Ref } from "react";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/shared/ui/field";
 import { Input } from "@/shared/ui/input";
+import { StepHeader } from "./StepHeader";
 
 const fields = [
   {
@@ -31,12 +32,14 @@ export type PersonalInfo = Record<FieldName, string>;
 export type PersonalInfoErrors = Partial<PersonalInfo>;
 
 type PersonalInfoStepProps = {
+  headingRef: Ref<HTMLHeadingElement>;
   values: PersonalInfo;
   errors: PersonalInfoErrors;
   onChange: (name: FieldName, value: string) => void;
 };
 
 export const PersonalInfoStep = ({
+  headingRef,
   values,
   errors,
   onChange,
@@ -44,38 +47,45 @@ export const PersonalInfoStep = ({
   const id = useId();
 
   return (
-    <FieldGroup className="gap-4 lg:gap-6">
-      {fields.map(({ name, label, type, autoComplete, placeholder }) => {
-        const inputId = `${id}-${name}`;
-        const errorId = `${inputId}-error`;
-        const error = errors[name];
+    <>
+      <StepHeader
+        description="Please provide your name, email address, and phone number."
+        headingRef={headingRef}
+        title="Personal info"
+      />
+      <FieldGroup className="gap-4 lg:gap-6">
+        {fields.map(({ name, label, type, autoComplete, placeholder }) => {
+          const inputId = `${id}-${name}`;
+          const errorId = `${inputId}-error`;
+          const error = errors[name];
 
-        return (
-          <Field key={name} className="gap-1 lg:gap-2">
-            <div className="flex flex-wrap justify-between gap-x-3">
-              <FieldLabel htmlFor={inputId}>{label}</FieldLabel>
-              {error && (
-                <FieldError id={errorId} className="font-bold">
-                  {error}
-                </FieldError>
-              )}
-            </div>
-            <Input
-              aria-describedby={error ? errorId : undefined}
-              aria-invalid={error ? true : undefined}
-              autoComplete={autoComplete}
-              className="rounded-lg font-medium shadow-none lg:h-12 lg:px-4"
-              id={inputId}
-              name={name}
-              placeholder={placeholder}
-              required
-              type={type}
-              value={values[name]}
-              onChange={(event) => onChange(name, event.currentTarget.value)}
-            />
-          </Field>
-        );
-      })}
-    </FieldGroup>
+          return (
+            <Field key={name} className="gap-1 lg:gap-2">
+              <div className="flex flex-wrap justify-between gap-x-3">
+                <FieldLabel htmlFor={inputId}>{label}</FieldLabel>
+                {error && (
+                  <FieldError id={errorId} className="font-bold">
+                    {error}
+                  </FieldError>
+                )}
+              </div>
+              <Input
+                aria-describedby={error ? errorId : undefined}
+                aria-invalid={error ? true : undefined}
+                autoComplete={autoComplete}
+                className="rounded-lg font-medium shadow-none lg:h-12 lg:px-4"
+                id={inputId}
+                name={name}
+                placeholder={placeholder}
+                required
+                type={type}
+                value={values[name]}
+                onChange={(event) => onChange(name, event.currentTarget.value)}
+              />
+            </Field>
+          );
+        })}
+      </FieldGroup>
+    </>
   );
 };
