@@ -13,7 +13,7 @@
 | [`docs/git/README.md`](docs/git/README.md)                   | 브랜치, 커밋, push, PR, Issue를 만들거나 수정할 때. 커밋 메시지나 PR·Issue 내용을 작성할 때                                                                                 | 이 저장소의 Git 규칙 인덱스                                       |
 | [`docs/testing/README.md`](docs/testing/README.md)           | 테스트를 쓰거나 고칠 때. 테스트 층이나 대역 범위를 정할 때                                                                                                                  | 테스트 경계(층별 검증 범위, 대역 범위), 테스트 정책의 인덱스      |
 | [`docs/spec/README.md`](docs/spec/README.md)                 | 도메인 설계안(`.sdd/`)을 만들거나 고칠 때. 결정 기록(`adr/`)을 쓸 때. PR에 요구사항과 테스트의 대응을 쓸 때. 성능·보안·접근성·호환성 같은 공통 품질 기준을 정하거나 바꿀 때 | 설계안과 결정 기록의 위치와 작성 규칙, 공통 품질 기준선의 인덱스  |
-| [`docs/ui/README.md`](docs/ui/README.md)                     | 화면을 설계하거나 화면 컴포넌트·테마를 구현할 때                                                                                                                            | 컴포넌트·테마·접근성·애니메이션·반응형 규칙의 인덱스              |
+| [`docs/ui/README.md`](docs/ui/README.md)                     | 화면을 설계하거나 화면 컴포넌트·테마를 구현·리팩토링할 때                                                                                                                   | 컴포넌트·테마·접근성·애니메이션·반응형 규칙의 인덱스              |
 | [`docs/glossary.md`](docs/glossary.md)                       | 용어의 정의를 찾을 때. 비슷한 용어 중 무엇을 가리키는지 헷갈릴 때. 용어를 새로 정의할 때                                                                                    | 용어별로 정의한 곳, 헷갈리기 쉬운 용어의 구분                     |
 
 ## 우선순위
