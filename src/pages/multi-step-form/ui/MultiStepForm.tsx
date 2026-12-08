@@ -210,7 +210,10 @@ export const MultiStepForm = () => {
                   className="h-10 px-0 text-muted-foreground hover:bg-transparent hover:text-foreground lg:h-12 lg:text-base"
                   type="button"
                   variant="ghost"
-                  onClick={() => setStep(previousStep)}
+                  onClick={() => {
+                    setShowPlanError(false);
+                    setStep(previousStep);
+                  }}
                 >
                   Go Back
                 </Button>
