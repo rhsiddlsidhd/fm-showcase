@@ -1,15 +1,17 @@
-import { useId } from "react";
+import { useId, type Ref } from "react";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { FieldGroup, FieldLabel } from "@/shared/ui/field";
 import { addOns, type AddOnId, type BillingCycle } from "../model/catalog";
 
 type AddOnStepProps = {
+  headingRef: Ref<HTMLHeadingElement>;
   billingCycle: BillingCycle;
   selectedIds: readonly AddOnId[];
   onToggle: (addOnId: AddOnId) => void;
 };
 
 export const AddOnStep = ({
+  headingRef,
   billingCycle,
   selectedIds,
   onToggle,
@@ -20,7 +22,13 @@ export const AddOnStep = ({
   return (
     <>
       <header>
-        <h1 className="text-2xl font-bold lg:text-3xl">Pick add-ons</h1>
+        <h1
+          className="text-2xl font-bold lg:text-3xl"
+          ref={headingRef}
+          tabIndex={-1}
+        >
+          Pick add-ons
+        </h1>
         <p className="mt-2 text-muted-foreground">
           Add-ons help enhance your gaming experience.
         </p>

@@ -1,10 +1,11 @@
-import { useId } from "react";
+import { useId, type Ref } from "react";
 import { FieldError } from "@/shared/ui/field";
 import { RadioGroup, RadioGroupItem } from "@/shared/ui/radio-group";
 import { Switch } from "@/shared/ui/switch";
 import { plans, type BillingCycle, type PlanId } from "../model/catalog";
 
 type PlanStepProps = {
+  headingRef: Ref<HTMLHeadingElement>;
   planId: PlanId | null;
   billingCycle: BillingCycle;
   showPlanError: boolean;
@@ -13,6 +14,7 @@ type PlanStepProps = {
 };
 
 export const PlanStep = ({
+  headingRef,
   planId,
   billingCycle,
   showPlanError,
@@ -28,7 +30,12 @@ export const PlanStep = ({
   return (
     <>
       <header>
-        <h1 className="text-2xl font-bold lg:text-3xl" id={headingId}>
+        <h1
+          className="text-2xl font-bold lg:text-3xl"
+          id={headingId}
+          ref={headingRef}
+          tabIndex={-1}
+        >
           Select your plan
         </h1>
         <p className="mt-2 text-muted-foreground">

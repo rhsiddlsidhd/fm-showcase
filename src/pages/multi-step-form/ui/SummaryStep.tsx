@@ -1,3 +1,4 @@
+import type { Ref } from "react";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 import {
@@ -10,6 +11,7 @@ import {
 import { calculateTotal } from "../model/total";
 
 type SummaryStepProps = {
+  headingRef: Ref<HTMLHeadingElement>;
   planId: PlanId;
   billingCycle: BillingCycle;
   addOnIds: readonly AddOnId[];
@@ -17,6 +19,7 @@ type SummaryStepProps = {
 };
 
 export const SummaryStep = ({
+  headingRef,
   planId,
   billingCycle,
   addOnIds,
@@ -36,7 +39,13 @@ export const SummaryStep = ({
   return (
     <>
       <header>
-        <h1 className="text-2xl font-bold lg:text-3xl">Finishing up</h1>
+        <h1
+          className="text-2xl font-bold lg:text-3xl"
+          ref={headingRef}
+          tabIndex={-1}
+        >
+          Finishing up
+        </h1>
         <p className="mt-2 text-muted-foreground">
           Double-check everything looks OK before confirming.
         </p>

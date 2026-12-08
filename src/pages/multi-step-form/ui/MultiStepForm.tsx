@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { useState, type SubmitEvent } from "react";
+import { useLayoutEffect, useRef, useState, type SubmitEvent } from "react";
 import { Button } from "@/shared/ui/button";
 import {
   addOns,
@@ -16,6 +16,7 @@ import {
   type PersonalInfoErrors,
 } from "./PersonalInfoStep";
 import { PlanStep } from "./PlanStep";
+import { StepIndicator } from "./StepIndicator";
 import { SummaryStep } from "./SummaryStep";
 import { ThankYouStep } from "./ThankYouStep";
 
@@ -29,6 +30,14 @@ const previousSteps = {
   summary: "add-ons",
 } satisfies Record<Exclude<Step, "personal-info" | "complete">, Step>;
 
+const stepNumbers = {
+  "personal-info": 1,
+  plan: 2,
+  "add-ons": 3,
+  summary: 4,
+  complete: 4,
+} satisfies Record<Step, number>;
+
 export const MultiStepForm = () => {
   const [personalInfo, setPersonalInfo] = useState<PersonalInfo>({
     name: "",
@@ -37,6 +46,8 @@ export const MultiStepForm = () => {
   });
   const [errors, setErrors] = useState<PersonalInfoErrors>({});
   const [step, setStep] = useState<Step>("personal-info");
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const previousRenderedStep = useRef(step);
   const [planId, setPlanId] = useState<PlanId | null>(null);
   const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly");
   const [showPlanError, setShowPlanError] = useState(false);
@@ -50,6 +61,13 @@ export const MultiStepForm = () => {
     step === "personal-info" || step === "complete"
       ? null
       : previousSteps[step];
+
+  useLayoutEffect(() => {
+    if (previousRenderedStep.current === step) return;
+
+    previousRenderedStep.current = step;
+    headingRef.current?.focus();
+  }, [step]);
 
   function submitPersonalInfo(event: SubmitEvent<HTMLFormElement>) {
     const email = event.currentTarget.elements.namedItem("email");
@@ -136,11 +154,16 @@ export const MultiStepForm = () => {
         {announcement}
       </p>
       <div className="mx-auto w-full max-w-(--content-width) p-(--mobile-gutter)">
+        <StepIndicator currentStep={stepNumbers[step]} />
         <form className="flex flex-col gap-6" noValidate onSubmit={submitStep}>
           {step === "personal-info" && (
             <>
               <header>
-                <h1 className="text-2xl font-bold lg:text-3xl">
+                <h1
+                  className="text-2xl font-bold lg:text-3xl"
+                  ref={headingRef}
+                  tabIndex={-1}
+                >
                   Personal info
                 </h1>
                 <p className="mt-2 text-muted-foreground">
@@ -162,6 +185,7 @@ export const MultiStepForm = () => {
           {step === "plan" && (
             <PlanStep
               billingCycle={billingCycle}
+              headingRef={headingRef}
               planId={planId}
               showPlanError={showPlanError}
               onBillingCycleChange={changeBillingCycle}
@@ -171,6 +195,7 @@ export const MultiStepForm = () => {
           {step === "add-ons" && (
             <AddOnStep
               billingCycle={billingCycle}
+              headingRef={headingRef}
               selectedIds={addOnIds}
               onToggle={toggleAddOn}
             />
@@ -179,12 +204,13 @@ export const MultiStepForm = () => {
             <SummaryStep
               addOnIds={addOnIds}
               billingCycle={billingCycle}
+              headingRef={headingRef}
               planId={planId}
               onChangePlan={() => setStep("plan")}
             />
           )}
           {step === "complete" ? (
-            <ThankYouStep />
+            <ThankYouStep headingRef={headingRef} />
           ) : (
             <div className="flex items-center gap-4">
               {previousStep && (
