@@ -34,3 +34,28 @@ it("요금제를 고르지 않고 진행하면 요금제 단계에 머물고 카
     error.compareDocumentPosition(firstPlan) & Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 });
+
+it("요금제 오류가 난 뒤 개인 정보 단계로 돌아갔다가 다시 오면 진행하기 전에는 오류가 보이지 않는다", async () => {
+  const user = userEvent.setup();
+  render(<MultiStepForm />);
+  await user.type(screen.getByRole("textbox", { name: "Name" }), "Vanessa");
+  await user.type(
+    screen.getByRole("textbox", { name: "Email Address" }),
+    "vanessa@example.com",
+  );
+  await user.type(
+    screen.getByRole("textbox", { name: "Phone Number" }),
+    "+1 234 567 890",
+  );
+  await user.click(screen.getByRole("button", { name: "Next Step" }));
+  await user.click(screen.getByRole("button", { name: "Next Step" }));
+  expect(screen.getByText("Please select a plan")).toBeVisible();
+
+  await user.click(screen.getByRole("button", { name: "Go Back" }));
+  await user.click(screen.getByRole("button", { name: "Next Step" }));
+
+  expect(
+    screen.getByRole("heading", { name: "Select your plan" }),
+  ).toBeVisible();
+  expect(screen.queryByText("Please select a plan")).not.toBeInTheDocument();
+});
