@@ -82,7 +82,7 @@ export const MultiStepForm = () => {
       <p className="sr-only" role="status">
         {announcement}
       </p>
-      <div className="flex w-full flex-1 flex-col lg:grid lg:min-h-[37.5rem] lg:max-w-(--form-shell-width) lg:grid-cols-[var(--step-panel-width)_minmax(0,1fr)] lg:rounded-(--shell-radius) lg:bg-card lg:p-4 lg:shadow-xl lg:shadow-foreground/5">
+      <div className="flex w-full flex-1 flex-col lg:grid lg:min-h-[37.5rem] lg:max-w-[58.75rem] lg:grid-cols-[17.125rem_minmax(0,1fr)] lg:rounded-[0.875rem] lg:bg-card lg:p-4 lg:shadow-xl lg:shadow-foreground/5">
         <StepIndicator currentStep={stepNumbers[step]} />
         <form
           className="flex min-w-0 flex-1 flex-col lg:mx-auto lg:w-full lg:max-w-(--content-width) lg:pt-10 lg:pb-4"

@@ -38,9 +38,6 @@
   --summary-background: var(--blue-50);
   --next-hover: color-mix(in srgb, var(--blue-950) 75%, var(--blue-300));
   --confirm-hover: color-mix(in srgb, var(--purple-600) 65%, var(--white));
-  --form-shell-width: 58.75rem;
-  --step-panel-width: 17.125rem;
   --content-width: 28.125rem;
   --mobile-gutter: 1rem;
-  --shell-radius: 0.875rem;
 }
