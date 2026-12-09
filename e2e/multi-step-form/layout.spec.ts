@@ -234,7 +234,9 @@ test("375px·1440px·320px에서 각 단계가 알맞게 배치되고 가로 넘
       expectOrdered(addOns, false);
       await page.getByRole("checkbox", { name: /Online service/ }).click();
       await page.getByRole("checkbox", { name: /Larger storage/ }).click();
-      const profilePrice = text(page, "+$20/yr").last();
+      const profilePrice = page
+        .locator("label", { hasText: "Customizable profile" })
+        .getByText("+$20/yr", { exact: true });
       const addOnBar = await expectActions(
         next,
         profilePrice,
