@@ -5,7 +5,7 @@ const stepLabels = ["Your info", "Select plan", "Add-ons", "Summary"];
 export const StepIndicator = ({ currentStep }: { currentStep: number }) => (
   <ol
     aria-label="Form steps"
-    className="flex h-43 shrink-0 list-decimal items-start justify-center gap-4 bg-secondary bg-[url(/multi-step-form/images/bg-sidebar-mobile.svg)] bg-cover bg-top px-(--mobile-gutter) pt-8 text-sm text-primary-foreground lg:h-auto lg:flex-col lg:justify-start lg:gap-8 lg:rounded-lg lg:bg-[url(/multi-step-form/images/bg-sidebar-desktop.svg)] lg:bg-bottom lg:px-8 lg:pt-10"
+    className="flex h-43 shrink-0 items-start justify-center gap-4 bg-secondary bg-[url(/multi-step-form/images/bg-sidebar-mobile.svg)] bg-cover bg-top px-(--mobile-gutter) pt-8 text-sm text-primary-foreground lg:h-auto lg:flex-col lg:justify-start lg:gap-8 lg:rounded-lg lg:bg-[url(/multi-step-form/images/bg-sidebar-desktop.svg)] lg:bg-bottom lg:px-8 lg:pt-10"
   >
     {stepLabels.map((label, index) => {
       const number = index + 1;

@@ -47,7 +47,6 @@ export const PlanStep = ({
           aria-invalid={showPlanError || undefined}
           aria-labelledby={headingId}
           className="gap-3 lg:grid-cols-3 lg:gap-4"
-          name="plan"
           required
           value={planId}
           onValueChange={onPlanChange}
@@ -91,7 +90,7 @@ export const PlanStep = ({
         <Switch
           aria-label="Yearly billing"
           checked={isYearly}
-          className="cursor-pointer transition-none data-unchecked:bg-primary [&_[data-slot=switch-thumb]]:bg-primary-foreground [&_[data-slot=switch-thumb]]:transition-none"
+          className="cursor-pointer data-unchecked:bg-primary [&_[data-slot=switch-thumb]]:bg-primary-foreground"
           onCheckedChange={(checked) =>
             onBillingCycleChange(checked ? "yearly" : "monthly")
           }
