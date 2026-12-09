@@ -85,6 +85,20 @@ describe("개인 정보 입력 검증", () => {
   );
 
   it.each([
+    ["앞 NBSP", " vanessa@example.com"],
+    ["뒤 NBSP", "vanessa@example.com "],
+    ["앞 전각 공백", "　vanessa@example.com"],
+    ["뒤 전각 공백", "vanessa@example.com　"],
+  ])(
+    "유효한 이메일에 유니코드 공백(%s)이 붙어 있으면 이메일에만 형식 오류가 나온다",
+    (_whitespace, email) => {
+      expect(validatePersonalInfo({ ...validInfo, email })).toStrictEqual({
+        email: emailError,
+      });
+    },
+  );
+
+  it.each([
     ["NBSP", "  "],
     ["전각 공백", "　　"],
   ])(
