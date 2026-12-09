@@ -84,6 +84,18 @@ describe("개인 정보 입력 검증", () => {
     },
   );
 
+  it.each([
+    ["NBSP", "  "],
+    ["전각 공백", "　　"],
+  ])(
+    "이메일이 %s뿐이면 형식 오류가 아니라 필수 항목 오류만 나온다",
+    (_whitespace, email) => {
+      expect(validatePersonalInfo({ ...validInfo, email })).toStrictEqual({
+        email: requiredError,
+      });
+    },
+  );
+
   it.each(["vanessa@münchen.de", "vanessa@例え.jp"])(
     "이메일이 %s처럼 국제화 도메인이면 이메일에만 형식 오류가 나온다",
     (email) => {
