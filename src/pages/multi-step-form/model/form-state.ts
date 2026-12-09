@@ -54,6 +54,8 @@ export type FormState = {
   planId: PlanId | null;
   billingCycle: BillingCycle;
   showPlanError: boolean;
+  // 진행에 실패한 횟수. 같은 오류로 다시 실패해도 오류 요소를 새로 만들어 다시 알린다.
+  failedSubmits: number;
   addOnIds: AddOnId[];
   announcement: string;
   // 요약을 마지막으로 보여 준 때의 총액. 다시 열 때 달라졌는지 비교한다.
@@ -68,6 +70,7 @@ export const initialFormState: FormState = {
   planId: null,
   billingCycle: "monthly",
   showPlanError: false,
+  failedSubmits: 0,
   addOnIds: [],
   announcement: "",
   shownSummary: null,
@@ -113,7 +116,7 @@ export const formReducer = (state: FormState, event: FormEvent): FormState => {
       const errors = validatePersonalInfo(state.personalInfo);
       return Object.keys(errors).length === 0
         ? goTo({ ...state, errors }, "plan")
-        : { ...state, errors };
+        : { ...state, errors, failedSubmits: state.failedSubmits + 1 };
     }
     case "planSelected":
       return {
@@ -130,7 +133,11 @@ export const formReducer = (state: FormState, event: FormEvent): FormState => {
       };
     case "planSubmitted":
       return state.planId === null
-        ? { ...state, showPlanError: true }
+        ? {
+            ...state,
+            showPlanError: true,
+            failedSubmits: state.failedSubmits + 1,
+          }
         : goTo(state, "add-ons");
     case "addOnToggled": {
       const isSelected = state.addOnIds.includes(event.addOnId);

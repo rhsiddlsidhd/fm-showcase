@@ -32,6 +32,7 @@ type PersonalInfoStepProps = {
   headingRef: Ref<HTMLHeadingElement>;
   values: PersonalInfo;
   errors: PersonalInfoErrors;
+  failedSubmits: number;
   onChange: (name: keyof PersonalInfo, value: string) => void;
 };
 
@@ -39,6 +40,7 @@ export const PersonalInfoStep = ({
   headingRef,
   values,
   errors,
+  failedSubmits,
   onChange,
 }: PersonalInfoStepProps) => {
   const id = useId();
@@ -61,7 +63,11 @@ export const PersonalInfoStep = ({
               <div className="flex flex-wrap justify-between gap-x-3">
                 <FieldLabel htmlFor={inputId}>{label}</FieldLabel>
                 {error && (
-                  <FieldError id={errorId} className="font-bold">
+                  <FieldError
+                    key={failedSubmits}
+                    id={errorId}
+                    className="font-bold"
+                  >
                     {error}
                   </FieldError>
                 )}
