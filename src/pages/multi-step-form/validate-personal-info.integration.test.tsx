@@ -71,6 +71,27 @@ describe("개인 정보 필수 입력", () => {
     );
   });
 
+  it("같은 오류로 다시 진행하면 같은 문구와 연결을 유지한 채 오류를 새로 알린다", async () => {
+    const user = userEvent.setup();
+    render(<MultiStepForm />);
+    await enterNameAndEmail(user);
+    await user.click(screen.getByRole("button", { name: "Next Step" }));
+    const firstError = screen.getByRole("alert");
+
+    await user.click(screen.getByRole("button", { name: "Next Step" }));
+
+    const phone = screen.getByRole("textbox", { name: "Phone Number" });
+    const error = screen.getByRole("alert");
+    expect(error).not.toBe(firstError);
+    expect(error).toHaveTextContent(requiredError);
+    expect(error).toBeVisible();
+    expect(error.id).toBe(firstError.id);
+    expect(phone).toHaveAttribute("aria-invalid", "true");
+    expect(phone.getAttribute("aria-describedby")?.split(/\s+/)).toContain(
+      error.id,
+    );
+  });
+
   it("필수 오류가 난 전화번호를 채우면 기존 이름과 이메일을 유지하고 요금제 선택 단계로 진행한다", async () => {
     const user = userEvent.setup();
     render(<MultiStepForm />);

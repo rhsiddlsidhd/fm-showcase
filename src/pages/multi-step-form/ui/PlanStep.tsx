@@ -11,6 +11,7 @@ type PlanStepProps = {
   planId: PlanId | null;
   billingCycle: BillingCycle;
   showPlanError: boolean;
+  failedSubmits: number;
   onPlanChange: (planId: PlanId) => void;
   onBillingCycleChange: (billingCycle: BillingCycle) => void;
 };
@@ -20,6 +21,7 @@ export const PlanStep = ({
   planId,
   billingCycle,
   showPlanError,
+  failedSubmits,
   onPlanChange,
   onBillingCycleChange,
 }: PlanStepProps) => {
@@ -38,7 +40,11 @@ export const PlanStep = ({
       />
       <div>
         {showPlanError && (
-          <FieldError className="mb-2 font-bold" id={errorId}>
+          <FieldError
+            key={failedSubmits}
+            className="mb-2 font-bold"
+            id={errorId}
+          >
             Please select a plan
           </FieldError>
         )}

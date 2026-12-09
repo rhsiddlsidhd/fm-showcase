@@ -24,6 +24,7 @@ export const MultiStepForm = () => {
     planId,
     billingCycle,
     showPlanError,
+    failedSubmits,
     addOnIds,
     announcement,
   } = state;
@@ -72,6 +73,7 @@ export const MultiStepForm = () => {
             {step === "personal-info" && (
               <PersonalInfoStep
                 errors={errors}
+                failedSubmits={failedSubmits}
                 headingRef={headingRef}
                 values={personalInfo}
                 onChange={(field, value) =>
@@ -82,6 +84,7 @@ export const MultiStepForm = () => {
             {step === "plan" && (
               <PlanStep
                 billingCycle={billingCycle}
+                failedSubmits={failedSubmits}
                 headingRef={headingRef}
                 planId={planId}
                 showPlanError={showPlanError}
