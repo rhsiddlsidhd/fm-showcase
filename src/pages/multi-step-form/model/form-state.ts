@@ -5,6 +5,7 @@ import {
   type BillingCycle,
   type PlanId,
 } from "./catalog";
+import { validatePersonalInfo } from "./personal-info";
 import { formatCycleLabel, formatPeriodTotal } from "./price";
 import { calculateTotal } from "./total";
 
@@ -34,7 +35,7 @@ export const previousStepOf = (step: Step): Step | null =>
 
 export type FormEvent =
   | { type: "personalInfoChanged"; field: PersonalInfoField; value: string }
-  | { type: "personalInfoSubmitted"; errors: PersonalInfoErrors }
+  | { type: "personalInfoSubmitted" }
   | { type: "planSelected"; planId: PlanId }
   | { type: "billingCycleChanged"; billingCycle: BillingCycle }
   | { type: "planSubmitted" }
@@ -108,10 +109,12 @@ export const formReducer = (state: FormState, event: FormEvent): FormState => {
         ...state,
         personalInfo: { ...state.personalInfo, [event.field]: event.value },
       };
-    case "personalInfoSubmitted":
-      return Object.keys(event.errors).length === 0
-        ? goTo({ ...state, errors: event.errors }, "plan")
-        : { ...state, errors: event.errors };
+    case "personalInfoSubmitted": {
+      const errors = validatePersonalInfo(state.personalInfo);
+      return Object.keys(errors).length === 0
+        ? goTo({ ...state, errors }, "plan")
+        : { ...state, errors };
+    }
     case "planSelected":
       return {
         ...state,

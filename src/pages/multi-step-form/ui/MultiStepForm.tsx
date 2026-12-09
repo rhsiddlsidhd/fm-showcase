@@ -6,7 +6,6 @@ import {
   initialFormState,
   previousStepOf,
   stepNumbers,
-  type PersonalInfoErrors,
 } from "../model/form-state";
 import { AddOnStep } from "./AddOnStep";
 import { PersonalInfoStep } from "./PersonalInfoStep";
@@ -14,8 +13,6 @@ import { PlanStep } from "./PlanStep";
 import { StepIndicator } from "./StepIndicator";
 import { SummaryStep } from "./SummaryStep";
 import { ThankYouStep } from "./ThankYouStep";
-
-const requiredError = "This field is required";
 
 export const MultiStepForm = () => {
   const [state, dispatch] = useReducer(formReducer, initialFormState);
@@ -40,30 +37,12 @@ export const MultiStepForm = () => {
     headingRef.current?.focus();
   }, [stepChanges]);
 
-  function submitPersonalInfo(event: SubmitEvent<HTMLFormElement>) {
-    const email = event.currentTarget.elements.namedItem("email");
-    const nextErrors: PersonalInfoErrors = {};
-
-    if (!personalInfo.name.trim()) nextErrors.name = requiredError;
-    if (!personalInfo.phone.trim()) nextErrors.phone = requiredError;
-    if (!personalInfo.email.trim()) {
-      nextErrors.email = requiredError;
-    } else if (
-      email instanceof HTMLInputElement &&
-      email.validity.typeMismatch
-    ) {
-      nextErrors.email = "Please enter a valid email address";
-    }
-
-    dispatch({ type: "personalInfoSubmitted", errors: nextErrors });
-  }
-
   function submitStep(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
     switch (step) {
       case "personal-info":
-        submitPersonalInfo(event);
+        dispatch({ type: "personalInfoSubmitted" });
         break;
       case "plan":
         dispatch({ type: "planSubmitted" });
