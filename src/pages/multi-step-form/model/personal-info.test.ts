@@ -72,4 +72,24 @@ describe("개인 정보 입력 검증", () => {
   ])("이메일이 %s처럼 형식에 맞으면 오류가 없다", (email) => {
     expect(validatePersonalInfo({ ...validInfo, email })).toStrictEqual({});
   });
+
+  it.each([
+    ["스페이스", " vanessa@example.com "],
+    ["탭", "\tvanessa@example.com\t"],
+    ["줄바꿈", "\nvanessa@example.com\r\n"],
+  ])(
+    "유효한 이메일 앞뒤에 공백(%s)이 붙어 있어도 오류가 없다",
+    (_whitespace, email) => {
+      expect(validatePersonalInfo({ ...validInfo, email })).toStrictEqual({});
+    },
+  );
+
+  it.each(["vanessa@münchen.de", "vanessa@例え.jp"])(
+    "이메일이 %s처럼 국제화 도메인이면 이메일에만 형식 오류가 나온다",
+    (email) => {
+      expect(validatePersonalInfo({ ...validInfo, email })).toStrictEqual({
+        email: emailError,
+      });
+    },
+  );
 });
