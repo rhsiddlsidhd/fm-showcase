@@ -2,6 +2,7 @@ import { useId, type Ref } from "react";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { FieldGroup, FieldLabel } from "@/shared/ui/field";
 import { addOns, type AddOnId, type BillingCycle } from "../model/catalog";
+import { formatAddOnPrice } from "../model/price";
 import { StepHeader } from "./StepHeader";
 
 type AddOnStepProps = {
@@ -18,7 +19,6 @@ export const AddOnStep = ({
   onToggle,
 }: AddOnStepProps) => {
   const id = useId();
-  const unit = billingCycle === "yearly" ? "yr" : "mo";
 
   return (
     <>
@@ -66,7 +66,7 @@ export const AddOnStep = ({
                 className="shrink-0 font-normal text-secondary"
                 id={priceId}
               >
-                {`+$${price}/${unit}`}
+                {formatAddOnPrice(price, billingCycle)}
               </span>
             </FieldLabel>
           );

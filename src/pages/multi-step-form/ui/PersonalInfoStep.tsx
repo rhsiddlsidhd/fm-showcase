@@ -1,6 +1,7 @@
 import { useId, type Ref } from "react";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/shared/ui/field";
 import { Input } from "@/shared/ui/input";
+import type { PersonalInfo, PersonalInfoErrors } from "../model/form-state";
 import { StepHeader } from "./StepHeader";
 
 const fields = [
@@ -27,15 +28,11 @@ const fields = [
   },
 ] as const;
 
-type FieldName = (typeof fields)[number]["name"];
-export type PersonalInfo = Record<FieldName, string>;
-export type PersonalInfoErrors = Partial<PersonalInfo>;
-
 type PersonalInfoStepProps = {
   headingRef: Ref<HTMLHeadingElement>;
   values: PersonalInfo;
   errors: PersonalInfoErrors;
-  onChange: (name: FieldName, value: string) => void;
+  onChange: (name: keyof PersonalInfo, value: string) => void;
 };
 
 export const PersonalInfoStep = ({

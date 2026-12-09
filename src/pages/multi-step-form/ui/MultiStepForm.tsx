@@ -1,20 +1,15 @@
 import { cn } from "cn";
-import { useLayoutEffect, useRef, useState, type SubmitEvent } from "react";
+import { useLayoutEffect, useReducer, useRef, type SubmitEvent } from "react";
 import { Button } from "@/shared/ui/button";
 import {
-  addOns,
-  plans,
-  type AddOnId,
-  type BillingCycle,
-  type PlanId,
-} from "../model/catalog";
-import { calculateTotal } from "../model/total";
-import { AddOnStep } from "./AddOnStep";
-import {
-  PersonalInfoStep,
-  type PersonalInfo,
+  formReducer,
+  initialFormState,
+  previousStepOf,
+  stepNumbers,
   type PersonalInfoErrors,
-} from "./PersonalInfoStep";
+} from "../model/form-state";
+import { AddOnStep } from "./AddOnStep";
+import { PersonalInfoStep } from "./PersonalInfoStep";
 import { PlanStep } from "./PlanStep";
 import { StepIndicator } from "./StepIndicator";
 import { SummaryStep } from "./SummaryStep";
@@ -22,52 +17,28 @@ import { ThankYouStep } from "./ThankYouStep";
 
 const requiredError = "This field is required";
 
-type Step = "personal-info" | "plan" | "add-ons" | "summary" | "complete";
-
-const previousSteps = {
-  plan: "personal-info",
-  "add-ons": "plan",
-  summary: "add-ons",
-} satisfies Record<Exclude<Step, "personal-info" | "complete">, Step>;
-
-const stepNumbers = {
-  "personal-info": 1,
-  plan: 2,
-  "add-ons": 3,
-  summary: 4,
-  complete: 4,
-} satisfies Record<Step, number>;
-
 export const MultiStepForm = () => {
-  const [personalInfo, setPersonalInfo] = useState<PersonalInfo>({
-    name: "",
-    email: "",
-    phone: "",
-  });
-  const [errors, setErrors] = useState<PersonalInfoErrors>({});
-  const [step, setStep] = useState<Step>("personal-info");
+  const [state, dispatch] = useReducer(formReducer, initialFormState);
+  const {
+    step,
+    stepChanges,
+    personalInfo,
+    errors,
+    planId,
+    billingCycle,
+    showPlanError,
+    addOnIds,
+    announcement,
+  } = state;
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const previousRenderedStep = useRef(step);
-  const [planId, setPlanId] = useState<PlanId | null>(null);
-  const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly");
-  const [showPlanError, setShowPlanError] = useState(false);
-  const [addOnIds, setAddOnIds] = useState<AddOnId[]>([]);
-  const [announcement, setAnnouncement] = useState("");
-  const [previousSummaryTotal, setPreviousSummaryTotal] = useState<
-    string | null
-  >(null);
   const isSummary = step === "summary";
-  const previousStep =
-    step === "personal-info" || step === "complete"
-      ? null
-      : previousSteps[step];
+  const previousStep = previousStepOf(step);
 
   useLayoutEffect(() => {
-    if (previousRenderedStep.current === step) return;
+    if (stepChanges === 0) return;
 
-    previousRenderedStep.current = step;
     headingRef.current?.focus();
-  }, [step]);
+  }, [stepChanges]);
 
   function submitPersonalInfo(event: SubmitEvent<HTMLFormElement>) {
     const email = event.currentTarget.elements.namedItem("email");
@@ -84,8 +55,7 @@ export const MultiStepForm = () => {
       nextErrors.email = "Please enter a valid email address";
     }
 
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length === 0) setStep("plan");
+    dispatch({ type: "personalInfoSubmitted", errors: nextErrors });
   }
 
   function submitStep(event: SubmitEvent<HTMLFormElement>) {
@@ -96,56 +66,15 @@ export const MultiStepForm = () => {
         submitPersonalInfo(event);
         break;
       case "plan":
-        if (planId === null) setShowPlanError(true);
-        else setStep("add-ons");
+        dispatch({ type: "planSubmitted" });
         break;
       case "add-ons":
-        openSummary();
+        dispatch({ type: "addOnsSubmitted" });
         break;
       case "summary":
-        setStep("complete");
+        dispatch({ type: "summaryConfirmed" });
         break;
     }
-  }
-
-  function openSummary() {
-    if (planId === null) return;
-
-    const total = calculateTotal({ planId, billingCycle, addOnIds });
-    const period = billingCycle === "yearly" ? "year" : "month";
-    const summaryTotal = `$${total} per ${period}`;
-    if (
-      previousSummaryTotal !== null &&
-      summaryTotal !== previousSummaryTotal
-    ) {
-      setAnnouncement(`Total updated to ${summaryTotal}.`);
-    }
-    setPreviousSummaryTotal(summaryTotal);
-    setStep("summary");
-  }
-
-  function selectPlan(nextPlanId: PlanId) {
-    setPlanId(nextPlanId);
-    setShowPlanError(false);
-    setAnnouncement(`${plans[nextPlanId].name} plan selected.`);
-  }
-
-  function changeBillingCycle(nextBillingCycle: BillingCycle) {
-    setBillingCycle(nextBillingCycle);
-    const cycle = nextBillingCycle === "yearly" ? "Yearly" : "Monthly";
-    setAnnouncement(`${cycle} billing selected.`);
-  }
-
-  function toggleAddOn(addOnId: AddOnId) {
-    const isSelected = addOnIds.includes(addOnId);
-    setAddOnIds(
-      isSelected
-        ? addOnIds.filter((id) => id !== addOnId)
-        : [...addOnIds, addOnId],
-    );
-    setAnnouncement(
-      `${addOns[addOnId].name} ${isSelected ? "removed" : "selected"}.`,
-    );
   }
 
   return (
@@ -153,7 +82,7 @@ export const MultiStepForm = () => {
       <p className="sr-only" role="status">
         {announcement}
       </p>
-      <div className="flex w-full flex-1 flex-col lg:grid lg:min-h-[37.5rem] lg:max-w-(--form-shell-width) lg:grid-cols-[var(--step-panel-width)_minmax(0,1fr)] lg:rounded-(--shell-radius) lg:bg-card lg:p-4 lg:shadow-xl lg:shadow-foreground/5">
+      <div className="flex w-full flex-1 flex-col lg:grid lg:min-h-[37.5rem] lg:max-w-[58.75rem] lg:grid-cols-[17.125rem_minmax(0,1fr)] lg:rounded-[0.875rem] lg:bg-card lg:p-4 lg:shadow-xl lg:shadow-foreground/5">
         <StepIndicator currentStep={stepNumbers[step]} />
         <form
           className="flex min-w-0 flex-1 flex-col lg:mx-auto lg:w-full lg:max-w-(--content-width) lg:pt-10 lg:pb-4"
@@ -166,11 +95,8 @@ export const MultiStepForm = () => {
                 errors={errors}
                 headingRef={headingRef}
                 values={personalInfo}
-                onChange={(name, value) =>
-                  setPersonalInfo((previous) => ({
-                    ...previous,
-                    [name]: value,
-                  }))
+                onChange={(field, value) =>
+                  dispatch({ type: "personalInfoChanged", field, value })
                 }
               />
             )}
@@ -180,8 +106,15 @@ export const MultiStepForm = () => {
                 headingRef={headingRef}
                 planId={planId}
                 showPlanError={showPlanError}
-                onBillingCycleChange={changeBillingCycle}
-                onPlanChange={selectPlan}
+                onBillingCycleChange={(nextBillingCycle) =>
+                  dispatch({
+                    type: "billingCycleChanged",
+                    billingCycle: nextBillingCycle,
+                  })
+                }
+                onPlanChange={(nextPlanId) =>
+                  dispatch({ type: "planSelected", planId: nextPlanId })
+                }
               />
             )}
             {step === "add-ons" && (
@@ -189,7 +122,9 @@ export const MultiStepForm = () => {
                 billingCycle={billingCycle}
                 headingRef={headingRef}
                 selectedIds={addOnIds}
-                onToggle={toggleAddOn}
+                onToggle={(addOnId) =>
+                  dispatch({ type: "addOnToggled", addOnId })
+                }
               />
             )}
             {isSummary && planId !== null && (
@@ -198,7 +133,7 @@ export const MultiStepForm = () => {
                 billingCycle={billingCycle}
                 headingRef={headingRef}
                 planId={planId}
-                onChangePlan={() => setStep("plan")}
+                onChangePlan={() => dispatch({ type: "planChangeRequested" })}
               />
             )}
             {step === "complete" && <ThankYouStep headingRef={headingRef} />}
@@ -210,10 +145,7 @@ export const MultiStepForm = () => {
                   className="h-10 px-0 text-muted-foreground hover:bg-transparent hover:text-foreground lg:h-12 lg:text-base"
                   type="button"
                   variant="ghost"
-                  onClick={() => {
-                    setShowPlanError(false);
-                    setStep(previousStep);
-                  }}
+                  onClick={() => dispatch({ type: "wentBack" })}
                 >
                   Go Back
                 </Button>
