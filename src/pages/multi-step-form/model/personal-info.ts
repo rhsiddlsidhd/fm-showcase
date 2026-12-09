@@ -11,11 +11,12 @@ export const validatePersonalInfo = (
   info: PersonalInfo,
 ): PersonalInfoErrors => {
   const errors: PersonalInfoErrors = {};
-  const email = info.email.trim();
+  // <input type="email">의 값 정리는 앞뒤 ASCII 공백만 지운다. 필수값 판정은 trim() 그대로다.
+  const sanitizedEmail = info.email.replace(/^[\t\n\f\r ]+|[\t\n\f\r ]+$/g, "");
 
   if (info.name.trim() === "") errors.name = requiredError;
-  if (email === "") errors.email = requiredError;
-  else if (!validEmailPattern.test(email)) errors.email = emailError;
+  if (info.email.trim() === "") errors.email = requiredError;
+  else if (!validEmailPattern.test(sanitizedEmail)) errors.email = emailError;
   if (info.phone.trim() === "") errors.phone = requiredError;
 
   return errors;
