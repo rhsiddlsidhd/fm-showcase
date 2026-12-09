@@ -45,10 +45,8 @@ export const AddOnStep = ({
                 aria-describedby={`${detailsId} ${priceId}`}
                 aria-labelledby={labelId}
                 checked={selectedIds.includes(addOnId)}
-                className="size-5 cursor-pointer transition-none after:hidden data-checked:border-secondary data-checked:bg-secondary data-checked:bg-[url(/multi-step-form/images/icon-checkmark.svg)] data-checked:bg-center data-checked:bg-no-repeat [&_svg]:hidden"
+                className="size-5 cursor-pointer after:hidden data-checked:border-secondary data-checked:bg-secondary data-checked:bg-[url(/multi-step-form/images/icon-checkmark.svg)] data-checked:bg-center data-checked:bg-no-repeat [&_svg]:hidden"
                 id={inputId}
-                name="add-ons"
-                value={addOnId}
                 onCheckedChange={() => onToggle(addOnId)}
               />
               <span className="flex flex-1 flex-col gap-1">
